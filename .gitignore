@@ -1,0 +1,34 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+build/
+.vite/
+*.tsbuildinfo
+
+# Environment & Secrets (NEVER commit real credentials)
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# Local runtime data (user's own tracked ASINs, alerts, local DB)
+data/
+!data/.gitkeep
+
+# Scratch / temporary experiments (keep README only)
+scratch/*
+!scratch/README.md
+
+# OS / Editor artifacts
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+npm-debug.log*
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.idea/

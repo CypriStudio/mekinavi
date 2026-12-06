@@ -1,0 +1,41 @@
+# コミュニティ独自「AIせどりツール」（仮称）
+
+> **Keepaの強み × 無料SP-API × 従量課金ゼロのAI連携** でつくる、コミュニティ向けのオープンソース＆プラグイン拡張型せどり支援ツール。
+
+本リポジトリは、プログラミング未経験のコミュニティメンバーでも **Windows / Mac のどちらでも簡単に動かせて、AIと一緒に自分の欲しい機能（オプション）を付け替え・勉強できる** ことを最優先に設計しています。
+
+## 現在の開発ステータス
+
+- **Phase 0（ハーネス構築）**：完了 → 詳細は [`docs/STATUS.md`](./docs/STATUS.md) を参照
+- **次のステップ**：Phase 1（UI/UX設計）
+- **プロジェクト全体のフォルダ地図**：[`docs/REPO_MAP.md`](./docs/REPO_MAP.md)（自動生成）
+
+## 3つのコア機能（標準モジュール）
+
+1. **ミニKeepa ＆ 価格アラート**（監視商品の順位・価格・出品者推移の記録と目標価格通知）
+2. **Keepaデータ × SP-API補完**（KeepaのCSV/スクショ取り込み＋出品規制チェック＋正確なFBA手数料・純利益/ROI算出）
+3. **従量課金ゼロ AI仕入れ参謀**（普段のGemini / ChatGPT / Claudeサブスクと連携してS〜D評価・リスク解説・仕入れ上限額を提示）
+
+＋ **デモモード標準搭載**（大口アカウントなしでもすぐ体験可能）
+＋ **プラグインB方式**（`src/modules/` にフォルダを追加するだけで新オプションを自由に着脱可能）
+
+## 動作環境（Windows / Mac 共通）
+
+- **Node.js 20 以上（LTS推奨）**
+- すべての管理コマンドは OS 非依存（Node.js スクリプト）で統一しています。
+
+```bash
+# プロジェクト地図（docs/REPO_MAP.md）を更新
+npm run map
+
+# フォルダ整理・OS互換性・プラグイン規格・シークレット漏洩を一括点検
+npm run harness:check
+```
+
+## ドキュメント案内
+
+- [`AGENTS.md`](./AGENTS.md) — AIエージェント・開発者向けの共通ルール
+- [`docs/00_concept/CONCEPT.md`](./docs/00_concept/CONCEPT.md) — プロジェクトの背景・コンセプト
+- [`docs/01_architecture/MODULE_SPEC.md`](./docs/01_architecture/MODULE_SPEC.md) — オプション（プラグイン）追加ガイド＆規格
+- [`docs/02_ui_ux/README.md`](./docs/02_ui_ux/README.md) — UI/UX設計資料
+- [`docs/03_decisions/ADR-001_tech_stack_and_harness.md`](./docs/03_decisions/ADR-001_tech_stack_and_harness.md) — 技術選定とハーネス設計の意思決定ログ

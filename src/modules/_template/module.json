@@ -1,0 +1,13 @@
+{
+  "id": "template-option",
+  "name": "追加オプションのひな形",
+  "version": "0.1.0",
+  "description": "フォルダをコピーして、コミュニティ向けの追加機能を作るためのひな形です。",
+  "category": "optional",
+  "defaultEnabled": false,
+  "supportsDemoMode": true,
+  "requiresSpApi": false,
+  "navOrder": 100,
+  "icon": "puzzle",
+  "author": "community"
+}

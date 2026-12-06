@@ -1,0 +1,15 @@
+{
+  "name": "community-ai-sedori-tool",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "map": "node scripts/generate-repo-map.mjs",
+    "map:check": "node scripts/generate-repo-map.mjs --check",
+    "harness:check": "node scripts/harness-check.mjs",
+    "verify": "node scripts/harness-check.mjs"
+  }
+}
