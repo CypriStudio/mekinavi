@@ -1,6 +1,6 @@
-# コンセプト・背景整理（CONCEPT.md）
+# メキナビ（Mekinavi）コンセプト・背景整理（CONCEPT.md）
 
-本ドキュメントは、初期検討の図解2枚と Phase 1 の要件すり合わせを踏まえた最新のコンセプト正本です。
+本ドキュメントは、初期検討の図解2枚と Phase 1〜4 の要件すり合わせを踏まえた **メキナビ（Mekinavi：「目利き」＋「ナビゲーション」）** のコンセプト正本です。
 
 - 参照図解①：[`images/01_keepa_feasibility.jpg`](./images/01_keepa_feasibility.jpg)
 - 参照図解②：[`images/02_community_tool_concept.jpg`](./images/02_community_tool_concept.jpg)

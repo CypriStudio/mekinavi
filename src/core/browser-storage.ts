@@ -9,9 +9,9 @@ export function getBrowserStorage(): SettingsStorage | undefined {
   }
 }
 
-export function readPreference(storage: SettingsStorage | undefined, key: string): string | null {
+export function readPreference(storage: SettingsStorage | undefined, key: string, legacyKey?: string): string | null {
   try {
-    return storage?.getItem(key) ?? null;
+    return storage?.getItem(key) ?? (legacyKey ? storage?.getItem(legacyKey) : null) ?? null;
   } catch {
     return null;
   }

@@ -3,12 +3,12 @@ import { useLayoutEffect, useState } from 'react';
 import { getBrowserStorage, readPreference, writePreference } from './browser-storage';
 
 type Theme = 'light' | 'dark';
-const key = 'sedoripulse:theme';
+const key = 'mekinavi:theme';
 const preference = '(prefers-color-scheme: dark)';
 
 export function useTheme() {
   const [override, setOverride] = useState<Theme | null>(() => {
-    const saved = readPreference(getBrowserStorage(), key);
+    const saved = readPreference(getBrowserStorage(), key, 'sedoripulse:theme');
     return saved === 'light' || saved === 'dark' ? saved : null;
   });
   const [systemDark, setSystemDark] = useState(() => window.matchMedia(preference).matches);

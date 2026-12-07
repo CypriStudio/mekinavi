@@ -5,7 +5,7 @@ import type { AppModuleDefinition } from './module-types';
 export type RegisteredModule = AppModuleDefinition & { folder: string };
 export type EnabledMap = Record<string, boolean>;
 
-const key = 'sedoripulse:enabled-modules';
+const key = 'mekinavi:enabled-modules';
 
 export function sortModules<T extends AppModuleDefinition>(entries: readonly T[]): T[] {
   return [...entries].sort((a, b) =>
@@ -19,7 +19,7 @@ export function isTemplateModule(entry: AppModuleDefinition, folder?: string): b
 export function loadEnabledMap(entries: readonly AppModuleDefinition[], storage = getBrowserStorage()): EnabledMap {
   let saved: unknown;
   try {
-    saved = JSON.parse(readPreference(storage, key) ?? 'null');
+    saved = JSON.parse(readPreference(storage, key, 'sedoripulse:enabled-modules') ?? 'null');
   } catch {
     saved = null;
   }

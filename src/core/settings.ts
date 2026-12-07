@@ -60,11 +60,11 @@ export function isAiProvider(value: unknown): value is AiProvider {
   return AI_PROVIDER_OPTIONS.some(({ id }) => id === value);
 }
 
-const key = 'sedoripulse:settings';
+const key = 'mekinavi:settings';
 
 export function loadSettings(storage = getBrowserStorage()): AppSettings {
   try {
-    const stored = JSON.parse(readPreference(storage, key) ?? 'null');
+    const stored = JSON.parse(readPreference(storage, key, 'sedoripulse:settings') ?? 'null');
     return {
       runtimeMode: stored?.runtimeMode === 'live' ? 'live' : 'demo',
       aiProvider: isAiProvider(stored?.aiProvider) ? stored.aiProvider : 'demo',

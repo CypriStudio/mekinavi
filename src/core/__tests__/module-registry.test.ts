@@ -43,6 +43,20 @@ describe('module-registry', () => {
     });
   });
 
+  it('新キーがなければ旧設定を読み込み、保存後は新キーを優先する', () => {
+    const stored = new Map([['sedoripulse:enabled-modules', '{"enabled":false}']]);
+    const storage = {
+      getItem: (key: string) => stored.get(key) ?? null,
+      setItem: (key: string, value: string) => { stored.set(key, value); },
+    };
+    const entries = [moduleEntry('enabled', 10)];
+
+    expect(loadEnabledMap(entries, storage)).toEqual({ enabled: false });
+    saveEnabledMap({ enabled: true }, storage);
+    expect(stored.get('mekinavi:enabled-modules')).toBe('{"enabled":true}');
+    expect(loadEnabledMap(entries, storage)).toEqual({ enabled: true });
+  });
+
   it('壊れた設定や真偽値以外の設定は初期値に戻る', () => {
     const entries = [moduleEntry('enabled', 10), moduleEntry('disabled', 20, false)];
     for (const value of ['{', 'null', '{"enabled":0,"disabled":"true"}']) {

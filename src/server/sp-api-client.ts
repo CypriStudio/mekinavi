@@ -80,7 +80,7 @@ export class SpApiClient implements SpApiLookupClient {
         method: body ? 'POST' : 'GET',
         headers: {
           'x-amz-access-token': token,
-          'User-Agent': 'SedoriPulse/0.1 (Language=TypeScript)',
+          'User-Agent': 'Mekinavi/0.1 (Language=TypeScript)',
           'Content-Type': 'application/json',
           Accept: 'application/json',
         },

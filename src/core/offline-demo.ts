@@ -9,13 +9,15 @@ import {
 } from './watchlist-state';
 import type { AppStoreData } from './watchlist-state';
 
-const storageKey = 'sedoripulse:offline-demo';
+const storageKey = 'mekinavi:offline-demo';
 let state: AppStoreData | undefined;
 
 function data(): AppStoreData {
   if (state) return state;
   try {
-    const saved = JSON.parse(readPreference(getBrowserStorage(), storageKey) ?? 'null') as AppStoreData | null;
+    const saved = JSON.parse(
+      readPreference(getBrowserStorage(), storageKey, 'sedoripulse:offline-demo') ?? 'null',
+    ) as AppStoreData | null;
     if (Array.isArray(saved?.watchlist) && Array.isArray(saved.alerts) && Array.isArray(saved.aiHistory)) {
       return state = saved;
     }

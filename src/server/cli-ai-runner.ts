@@ -93,7 +93,7 @@ export class CliAiRunner implements CliRunner {
 
     let cwd: string | undefined;
     try {
-      cwd = await mkdtemp(join(tmpdir(), 'sedori-ai-'));
+      cwd = await mkdtemp(join(tmpdir(), 'mekinavi-ai-'));
       const args = await cliArguments(cli.name, cwd);
       const { code, stdout, stderr } = await runCliProcess(cli.command, args, prompt, cwd, this.timeoutMs);
       if (code === 0) {

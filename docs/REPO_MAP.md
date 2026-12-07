@@ -11,6 +11,7 @@
 |-- .gitattributes
 |-- .gitignore
 |-- AGENTS.md
+|-- LICENSE
 |-- README.md
 |-- docs/
 |   |-- 00_concept/
@@ -28,6 +29,10 @@
 |   |-- 03_decisions/
 |   |   |-- ADR-001_tech_stack_and_harness.md
 |   |   \-- ADR-002_ai_advisor_and_barcode.md
+|   |-- 04_guides/
+|   |   |-- AI_AND_SP_API_GUIDE.md
+|   |   |-- CUSTOMIZE_PLUGIN_GUIDE.md
+|   |   \-- SETUP_WIN_MAC.md
 |   |-- REPO_MAP.md
 |   \-- STATUS.md
 |-- index.html
@@ -153,11 +158,12 @@
 | パス | 行数 | 概要 |
 | --- | ---: | --- |
 | `.editorconfig` | 12 | — |
-| `.env.example` | 27 | コミュニティ独自「AIせどりツール」環境変数テンプレート |
+| `.env.example` | 30 | メキナビ（Mekinavi）環境変数テンプレート |
 | `.gitattributes` | 24 | Enforce LF line endings across Windows and macOS for cross-platform consistency |
 | `.gitignore` | 34 | Dependencies |
 | `AGENTS.md` | 70 | AGENTS.md — プロジェクト共通ルール（ハーネス憲法） |
-| `README.md` | 53 | コミュニティ独自「AIせどりツール」（仮称） |
+| `LICENSE` | 21 | — |
+| `README.md` | 77 | メキナビ（Mekinavi） |
 | `index.html` | 12 | — |
 | `package-lock.json` | 3725 | — |
 | `package.json` | 44 | — |
@@ -169,7 +175,7 @@
 
 | パス | 行数 | 概要 |
 | --- | ---: | --- |
-| `docs/00_concept/CONCEPT.md` | 49 | コンセプト・背景整理（CONCEPT.md） |
+| `docs/00_concept/CONCEPT.md` | 49 | メキナビ（Mekinavi）コンセプト・背景整理（CONCEPT.md） |
 | `docs/00_concept/images/01_keepa_feasibility.jpg` | - (binary) | — |
 | `docs/00_concept/images/02_community_tool_concept.jpg` | - (binary) | — |
 | `docs/01_architecture/APP_FOUNDATION.md` | 69 | アプリ基盤アーキテクチャ（APP_FOUNDATION.md） |
@@ -179,15 +185,18 @@
 | `docs/02_ui_ux/UI_UX_SPEC.md` | 121 | UI/UX 設計仕様書（UI_UX_SPEC.md） |
 | `docs/03_decisions/ADR-001_tech_stack_and_harness.md` | 54 | ADR-001: 技術スタック・クロスプラットフォーム方針・ハーネス構成 |
 | `docs/03_decisions/ADR-002_ai_advisor_and_barcode.md` | 41 | ADR-002: AI仕入れ参謀のアプリ内完結方式とバーコード（JAN）リサーチ標準搭載 |
+| `docs/04_guides/AI_AND_SP_API_GUIDE.md` | 73 | AI接続先 ＆ Amazon SP-API 設定ガイド（非エンジニア向け） |
+| `docs/04_guides/CUSTOMIZE_PLUGIN_GUIDE.md` | 59 | オプション機能追加 ＆ 勉強用カスタマイズガイド |
+| `docs/04_guides/SETUP_WIN_MAC.md` | 81 | 初回起動ガイド（Windows / macOS 対応） |
 | `docs/REPO_MAP.md` | - (auto) | 自動生成されるリポジトリ地図 |
-| `docs/STATUS.md` | 48 | プロジェクト進捗・ステータス（STATUS.md） |
+| `docs/STATUS.md` | 49 | プロジェクト進捗・ステータス（STATUS.md） |
 
 ### src/（アプリ入口）
 
 | パス | 行数 | 概要 |
 | --- | ---: | --- |
 | `src/App.tsx` | 146 | 画面切替、モジュール設定、商品データをまとめる。 |
-| `src/index.css` | 277 | SedoriPulse の配色・レイアウト・共通コントロール。 |
+| `src/index.css` | 278 | メキナビ（Mekinavi）の配色・レイアウト・共通コントロール。 |
 | `src/main.tsx` | 10 | ブラウザーでReactアプリを起動する。 |
 
 ### src/core/
@@ -197,7 +206,7 @@
 | `src/core/__tests__/api-client.test.ts` | 44 | サーバー切断と、APIが返した入力エラーを区別する。 |
 | `src/core/__tests__/csv-parser.test.ts` | 56 | — |
 | `src/core/__tests__/demo-data.test.ts` | 42 | 仕入れ試算、一次判定、サンプル履歴の整合性を確認する。 |
-| `src/core/__tests__/module-registry.test.ts` | 53 | 自動検出順序と有効設定の読み書きを確認する。 |
+| `src/core/__tests__/module-registry.test.ts` | 67 | 自動検出順序と有効設定の読み書きを確認する。 |
 | `src/core/ai-evaluation.ts` | 56 | デモ判定とAI APIの共通リクエスト・レスポンス。 |
 | `src/core/api-client.ts` | 121 | ローカルAPIに接続し、切断時もサンプルで操作を続けられるようにする。 |
 | `src/core/api-types.ts` | 99 | ローカルAPIとブラウザーで共有する応答型。 |
@@ -207,14 +216,14 @@
 | `src/core/demo-data.ts` | 126 | 共通のサンプル商品と仕入れ試算。金額はすべて円。 |
 | `src/core/module-registry.ts` | 44 | フォルダからのモジュール検出と有効状態の永続化。 |
 | `src/core/module-types.ts` | 81 | モジュールの登録・実行に使う共通の型。 |
-| `src/core/offline-demo.ts` | 103 | API 停止時のデモ状態。ブラウザー保存を利用できない場合はセッション中に保持する。 |
+| `src/core/offline-demo.ts` | 105 | API 停止時のデモ状態。ブラウザー保存を利用できない場合はセッション中に保持する。 |
 | `src/core/product-snapshot.ts` | 35 | 実データ・CSV の商品で共通の初期値と手数料概算。 |
 | `src/core/settings.ts` | 79 | 実行モードとAI接続先の設定、画面に表示する設定ガイド。 |
 | `src/core/theme.ts` | 37 | OS設定を初期値に使い、手動切替はブラウザーに保存する。 |
 | `src/core/ui/AiEvaluationAction.tsx` | 44 | 商品ごとの1クリック判定と結果表示。 |
 | `src/core/ui/AiEvaluationCard.tsx` | 41 | AI判定結果または接続先の準備状況。 |
 | `src/core/ui/AiProviderSelector.tsx` | 48 | 設定とAI参謀で共有する接続先選択とセットアップ案内。 |
-| `src/core/ui/AppShell.tsx` | 150 | アプリ共通のナビゲーションとクイック検索。 |
+| `src/core/ui/AppShell.tsx` | 153 | アプリ共通のナビゲーションとクイック検索。 |
 | `src/core/ui/ModuleLifecycle.tsx` | 35 | 有効なモジュールの準備と後片付けを順番に実行する。 |
 | `src/core/ui/PluginManagerView.tsx` | 52 | モジュールのオン・オフと追加手順。 |
 | `src/core/ui/ProductDetails.tsx` | 69 | 商品画面に共通の表示形式と手数料・判定バッジ。 |

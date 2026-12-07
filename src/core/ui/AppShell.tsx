@@ -85,7 +85,10 @@ export function AppShell({
       <aside id="app-sidebar" className="sidebar" data-open={drawerOpen}>
         <div className="brand">
           <div className="brand-mark"><ChartNoAxesCombined size={22} aria-hidden="true" /></div>
-          <span className="nav-label">SedoriPulse</span>
+          <span className="nav-label">
+            メキナビ
+            <span className="brand-subtitle" lang="en">Mekinavi</span>
+          </span>
           <button type="button" className="icon-button drawer-close" aria-label="メニューを閉じる"
             onClick={() => setDrawerOpen(false)}><X size={18} /></button>
         </div>
