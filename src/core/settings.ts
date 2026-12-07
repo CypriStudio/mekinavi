@@ -36,7 +36,7 @@ export const AI_PROVIDER_OPTIONS: readonly AiProviderOption[] = [
     setupSteps: [
       'Google AI Studio にログインし、「API キーを取得」からキーを作成します。',
       'このアプリのフォルダで .env.example を .env にコピーし、GEMINI_API_KEY にキーを入れます。',
-      'アプリを再起動し、「Gemini API」を選びます。Gemini による判定は Phase 3 で利用できる予定です。',
+      'アプリを再起動し、「Gemini API」を選びます。',
     ],
   },
   {
@@ -47,7 +47,7 @@ export const AI_PROVIDER_OPTIONS: readonly AiProviderOption[] = [
     description: 'PCに導入済みの Codex、Claude、Gemini などのコマンドラインツールを利用する方式です。',
     setupSteps: [
       'いつも使っているAIのCLIをPCにインストールしてログインします。',
-      'CLIによる判定は Phase 3 で対応予定です。現在は「デモ体験」で判定を試せます。',
+      '必要に応じて .env の LOCAL_AI_CLI で利用する CLI を指定し、アプリを再起動します。',
     ],
   },
 ];

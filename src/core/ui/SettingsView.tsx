@@ -24,12 +24,14 @@ export function SettingsView({ settings, health, onProviderChange }: Props) {
             ? 'ローカルAPIに接続できないため、アプリ内のサンプルデータを使っています。'
             : '動作モードはアプリのフォルダにある .env の APP_MODE で設定します。'}
         </p>
-        <p className="small muted">Phase 2 はサンプル商品で動作します。Amazon SP-API からの取得は Phase 3 で対応予定です。</p>
+        <p className="small muted">{health?.spApiConfigured
+          ? 'Amazon SP-API の設定を読み込みました。'
+          : 'Amazon SP-API を使うには .env に認証情報を設定します。'}</p>
       </section>
       <section className="panel">
         <div className="row-between">
           <h2 className="icon-text"><Sparkles size={19} aria-hidden="true" /> AI接続先</h2>
-          {health?.aiProviders.gemini === 'configured' && <span className="badge">Gemini キー設定済み</span>}
+          {health?.aiProviders.gemini === 'ready' && <span className="badge">Gemini キー設定済み</span>}
         </div>
         <AiProviderSelector value={settings.aiProvider} onChange={onProviderChange} />
       </section>

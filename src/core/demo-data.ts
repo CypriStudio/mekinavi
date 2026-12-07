@@ -18,15 +18,22 @@ export interface Product {
   title: string;
   shortTitle: string;
   category: string;
+  brand?: string;
+  imageUrl?: string;
   currentPrice: number;
   newLow: number;
   averagePrice30d: number;
   salesRank: number;
   sellerCount: number;
-  fees: { referral: number; fulfillment: number; storage: number };
+  fees: { referral: number; fulfillment: number; storage: number; total?: number };
   defaultCost: number;
   alertTarget: number;
   gating: GatingStatus;
+  restrictionReason?: string;
+  source?: 'sp-api' | 'demo' | 'csv';
+  pricingStatus?: 'available' | 'unavailable';
+  sellerListingPrice?: number;
+  feesEstimated?: boolean;
   history: Record<HistoryPeriod, readonly HistoryPoint[]>;
   demoAiVerdict: { rank: AiRank; risk: string };
 }
@@ -98,7 +105,7 @@ export function findDemoProduct(code: string): Product | undefined {
 
 export function calculateProfitSummary(product: Product, cost = product.defaultCost) {
   const { referral, fulfillment, storage } = product.fees;
-  const totalFees = referral + fulfillment + storage;
+  const totalFees = product.fees.total ?? referral + fulfillment + storage;
   const netProfit = product.currentPrice - totalFees - cost;
   const roi = cost > 0 ? Math.round((netProfit / cost) * 1000) / 10 : null;
   return { cost, totalFees, netProfit, roi };

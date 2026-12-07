@@ -95,7 +95,7 @@ export default function App() {
     lookupProduct: search,
     navigateToModule,
     aiProvider, setAiProvider,
-    evaluateAi: (product, cost) => evaluateAi({ asin: product.asin, provider: aiProvider, cost }),
+    evaluateAi: (product, cost) => evaluateAi({ asin: product.asin, provider: aiProvider, cost, product }),
   };
 
   function renderPage() {
@@ -124,7 +124,7 @@ export default function App() {
   }
 
   const dataNotice = health?.mode === 'live' && health.dataSource === 'demo'
-    ? 'SP-APIモードが設定されています。表示データは Phase 2 のサンプル商品です。'
+    ? 'Amazon SP-API の認証情報が未設定のため、デモデータを表示しています。'
     : null;
 
   return (

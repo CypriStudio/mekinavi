@@ -7,6 +7,7 @@ export interface AiEvaluationRequest {
   asin: string;
   provider: AiProvider;
   cost?: number;
+  product?: Product;
 }
 
 export type AiEvaluation =
@@ -18,6 +19,7 @@ export type AiEvaluation =
     screening: ScreeningVerdict;
     risks: string[];
     recommendation: string;
+    summary?: string;
   }
   | {
     status: 'needsSetup' | 'unavailable';
