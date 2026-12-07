@@ -6,8 +6,8 @@
 
 ## 現在の開発ステータス
 
-- **Phase 0（ハーネス構築）**：完了 → 詳細は [`docs/STATUS.md`](./docs/STATUS.md) を参照
-- **次のステップ**：Phase 1（UI/UX設計）
+- **Phase 1（UI/UX設計）**：完了 → 詳細は [`docs/STATUS.md`](./docs/STATUS.md) / [`docs/02_ui_ux/UI_UX_SPEC.md`](./docs/02_ui_ux/UI_UX_SPEC.md) を参照
+- **次のステップ**：Phase 2（アプリ基盤＋プラグインコア実装）
 - **プロジェクト全体のフォルダ地図**：[`docs/REPO_MAP.md`](./docs/REPO_MAP.md)（自動生成）
 
 ## 3つのコア機能（標準モジュール）

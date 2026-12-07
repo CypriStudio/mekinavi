@@ -21,9 +21,11 @@
 |   |-- 01_architecture/
 |   |   \-- MODULE_SPEC.md
 |   |-- 02_ui_ux/
-|   |   \-- README.md
+|   |   |-- README.md
+|   |   \-- UI_UX_SPEC.md
 |   |-- 03_decisions/
-|   |   \-- ADR-001_tech_stack_and_harness.md
+|   |   |-- ADR-001_tech_stack_and_harness.md
+|   |   \-- ADR-002_ai_advisor_and_barcode.md
 |   |-- REPO_MAP.md
 |   \-- STATUS.md
 |-- package.json
@@ -60,14 +62,16 @@
 
 | パス | 行数 | 概要 |
 | --- | ---: | --- |
-| `docs/00_concept/CONCEPT.md` | 52 | コンセプト・背景整理（CONCEPT.md） |
+| `docs/00_concept/CONCEPT.md` | 49 | コンセプト・背景整理（CONCEPT.md） |
 | `docs/00_concept/images/01_keepa_feasibility.jpg` | - (binary) | — |
 | `docs/00_concept/images/02_community_tool_concept.jpg` | - (binary) | — |
 | `docs/01_architecture/MODULE_SPEC.md` | 81 | オプション（プラグイン）標準規格（MODULE_SPEC.md） |
-| `docs/02_ui_ux/README.md` | 16 | UI/UX設計エリア（docs/02_ui_ux/） |
+| `docs/02_ui_ux/README.md` | 13 | UI/UX設計エリア（docs/02_ui_ux/） |
+| `docs/02_ui_ux/UI_UX_SPEC.md` | 117 | UI/UX 設計仕様書（UI_UX_SPEC.md） |
 | `docs/03_decisions/ADR-001_tech_stack_and_harness.md` | 54 | ADR-001: 技術スタック・クロスプラットフォーム方針・ハーネス構成 |
+| `docs/03_decisions/ADR-002_ai_advisor_and_barcode.md` | 41 | ADR-002: AI仕入れ参謀のアプリ内完結方式とバーコード（JAN）リサーチ標準搭載 |
 | `docs/REPO_MAP.md` | - (auto) | 自動生成されるリポジトリ地図 |
-| `docs/STATUS.md` | 34 | プロジェクト進捗・ステータス（STATUS.md） |
+| `docs/STATUS.md` | 36 | プロジェクト進捗・ステータス（STATUS.md） |
 
 ### src/core/
 
