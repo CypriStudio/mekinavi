@@ -23,14 +23,23 @@ export interface StoreAdapter {
 export class MemoryStore implements StoreAdapter {
   private data?: AppStoreData;
   private pending: Promise<unknown> = Promise.resolve();
+  private readonly seededAt = new Date().toISOString();
 
-  constructor(private readonly seed: AppStoreData = createSeedData()) {}
+  constructor(private readonly seed?: AppStoreData) {}
 
   protected async readInitialData(): Promise<AppStoreData> {
-    return structuredClone(this.seed);
+    return this.seed ? structuredClone(this.seed) : createSeedData(this.seededAt);
   }
 
   protected async persist(_data: AppStoreData): Promise<void> {}
+
+  protected async readDataForChange(): Promise<AppStoreData> {
+    return this.data ??= await this.readInitialData();
+  }
+
+  protected retryWrite(_error: unknown): boolean | Promise<boolean> {
+    return false;
+  }
 
   private enqueue<T>(operation: () => Promise<T>): Promise<T> {
     const next = this.pending.then(operation);
@@ -44,12 +53,19 @@ export class MemoryStore implements StoreAdapter {
 
   private change<T>(mutate: (data: AppStoreData) => T): Promise<T> {
     return this.enqueue(async () => {
-      this.data ??= await this.readInitialData();
-      const next = structuredClone(this.data);
-      const result = mutate(next);
-      await this.persist(next);
-      this.data = next;
-      return structuredClone(result);
+      const write = async () => {
+        const next = structuredClone(await this.readDataForChange());
+        const result = mutate(next);
+        await this.persist(next);
+        this.data = next;
+        return structuredClone(result);
+      };
+      try {
+        return await write();
+      } catch (error) {
+        if (await this.retryWrite(error)) return write();
+        throw error;
+      }
     });
   }
 

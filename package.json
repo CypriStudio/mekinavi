@@ -12,6 +12,7 @@
     "dev:web": "vite",
     "dev:api": "tsx watch src/server/index.ts",
     "build": "vite build",
+    "cloud:deploy": "node scripts/cloud-deploy.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "map": "node scripts/generate-repo-map.mjs",

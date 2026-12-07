@@ -1,0 +1,14 @@
+.cloud-auth-layout {
+  display: grid;
+  min-height: 100dvh;
+  padding: 1rem;
+  place-items: center;
+}
+
+.cloud-auth-card {
+  width: min(100%, 25rem);
+}
+
+.cloud-auth-card .field {
+  width: 100%;
+}

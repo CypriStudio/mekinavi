@@ -10,12 +10,12 @@ export interface AppStoreData {
   aiHistory: AiHistoryEntry[];
 }
 
-export function createSeedData(): AppStoreData {
+export function createSeedData(updatedAt = new Date().toISOString()): AppStoreData {
   return {
     watchlist: DEMO_PRODUCTS.map((product) => ({
       ...structuredClone(product),
       cost: product.defaultCost, targetPrice: product.alertTarget,
-      updatedAt: new Date().toISOString(), alertTriggered: false,
+      updatedAt, alertTriggered: false,
     })),
     alerts: [],
     aiHistory: [],

@@ -1,0 +1,26 @@
+{
+  "name": "mekinavi",
+  "main": "src/cloud/worker.ts",
+  "compatibility_date": "2026-01-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    // ブラウザーから API の URL を開いたときも Worker で処理する。
+    "run_worker_first": ["/api/*"]
+  },
+  "triggers": {
+    // UTC 基準で6時間ごとに監視商品を更新する。
+    "crons": ["0 */6 * * *"]
+  },
+  "vars": {
+    "APP_MODE": "demo",
+    "SP_API_MARKETPLACE_ID": "A1VC38T7YXB528",
+    "GEMINI_MODEL": "gemini-2.5-flash"
+  },
+  // 永続保存には npx wrangler kv namespace create MEKINAVI_KV を実行し、
+  // 下の3行のコメントを外して、発行された ID を設定する。
+  // "kv_namespaces": [
+  //   { "binding": "MEKINAVI_KV", "id": "YOUR_KV_NAMESPACE_ID" }
+  // ]
+}

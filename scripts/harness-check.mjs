@@ -12,12 +12,12 @@ import {
 } from './generate-repo-map.mjs';
 
 const allowedDirectories = new Set([
-  '.git', 'docs', 'src', 'scripts', 'scratch', 'node_modules', 'data', 'dist', 'public', '.vscode',
+  '.git', 'docs', 'src', 'scripts', 'scratch', 'node_modules', 'data', 'dist', 'public', '.vscode', '.wrangler',
 ]);
 const allowedFiles = new Set([
   'AGENTS.md', 'README.md', 'package.json', 'package-lock.json', '.gitignore', '.gitattributes',
   '.editorconfig', '.env', '.env.example', 'tsconfig.json', 'vite.config.ts', 'vitest.config.ts',
-  'eslint.config.js', 'eslint.config.mjs', 'index.html', 'LICENSE',
+  'eslint.config.js', 'eslint.config.mjs', 'index.html', 'LICENSE', 'wrangler.jsonc',
 ]);
 const nativePackages = ['better-sqlite3', 'sqlite3', 'node-sass', 'sharp', 'canvas', 'bcrypt', 'ffi-napi'];
 const modulesDirectory = 'src/modules';
@@ -38,7 +38,7 @@ const versionPattern = new RegExp(
   + '(?:\\+[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?$',
 );
 
-const ignoredScanDirs = new Set(['.git', 'node_modules', 'dist', 'build', '.vite', 'data', '.idea']);
+const ignoredScanDirs = new Set(['.git', 'node_modules', 'dist', 'build', '.vite', '.wrangler', 'data', '.idea']);
 const localEnvFile = /^\.env(?!\.example$)(?:\..*)?$/;
 const rootEntries = readdirSync(repoRoot, { withFileTypes: true });
 const files = listFiles(scanRepo(repoRoot, (path, entry) => (

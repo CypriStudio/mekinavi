@@ -48,6 +48,7 @@ npm run dev
 | :--- | :--- |
 | **[初回起動ガイド（Win / Mac）](./docs/04_guides/SETUP_WIN_MAC.md)** | 非エンジニア向け。ダウンロードから起動・終了・つまずき対策まで |
 | **[AI接続先 ＆ SP-API 設定ガイド](./docs/04_guides/AI_AND_SP_API_GUIDE.md)** | 「AI接続先はどれを選ぶ？」の迷わない解説、`.env` の作り方、APIキーを安全に扱うルール |
+| **[無料クラウド版 公開ガイド（24時間稼働＆スマホ対応）](./docs/04_guides/CLOUD_DEPLOY_GUIDE.md)** | Cloudflare Workers 無料枠で24時間自動監視＆スマホ店舗バーコード読取を公開する手順 |
 | **[オプション追加＆勉強用ガイド](./docs/04_guides/CUSTOMIZE_PLUGIN_GUIDE.md)** | `_template` フォルダをコピーして、普段のAIと一緒に自分の機能を作って共有する手順 |
 
 ---
@@ -60,6 +61,9 @@ npm run map
 
 # 地図鮮度・フォルダ整理・OS互換性・プラグイン規格・型・テスト・ビルドを一括検証
 npm run verify
+
+# Cloudflare Workers 無料クラウド版へビルド＆公開（詳細は無料クラウド版公開ガイド参照）
+npm run cloud:deploy
 ```
 
 ## 設計・アーキテクチャ資料

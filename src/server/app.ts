@@ -1,16 +1,16 @@
 /** Node.js に依存しない Hono API のルート。 */
 import { Hono } from 'hono';
+import type { MiddlewareHandler } from 'hono';
 import type {
-  AiHistoryResponse, AlertReadResponse, CsvEnrichmentResponse, HealthResponse, ProductLookupResponse,
+  AiHistoryResponse, AlertReadResponse, AuthSessionResponse, CsvEnrichmentResponse, HealthResponse, ProductLookupResponse,
   ProductsResponse, WatchlistDeleteResponse, WatchlistRefreshResponse, WatchlistUpsertResponse,
 } from '../core/api-types';
 import { enrichKeepaRow, prepareCsvEnrichment, unresolvedCsvIssue } from '../core/csv-enrichment';
 import { CsvParseError } from '../core/csv-parser';
 import { evaluateRuleBasedScreening, normalizeProductCode } from '../core/demo-data';
-import type { Product } from '../core/demo-data';
 import type { AppRuntimeMode } from '../core/module-types';
 import { isAiProvider } from '../core/settings';
-import { alertsResponse, findWatchlistItem, simulateDemoSnapshot, toProduct, watchlistResponse } from '../core/watchlist-state';
+import { alertsResponse, findWatchlistItem, toProduct, watchlistResponse } from '../core/watchlist-state';
 import { createAiProviders, getAiProviderStatuses } from './ai-provider';
 import type { AiProviderOptions, AiProviders } from './ai-provider';
 import type { AlertNotifier } from './notifier';
@@ -19,23 +19,28 @@ import { objectValue, parseRequestedProduct, validYen } from './request-input';
 import type { SpApiLookupClient } from './sp-api-client';
 import { MemoryStore } from './storage';
 import type { StoreAdapter } from './storage';
+import { refreshWatchlistItems } from './watchlist-refresh';
+
+export type AppEnv = { Variables: { cloudAuthRequired: boolean } };
 
 export interface AppOptions extends AiProviderOptions {
+  runtime?: HealthResponse['runtime'];
   runtimeMode?: AppRuntimeMode;
   store?: StoreAdapter;
   spApiClient?: SpApiLookupClient;
   aiProviders?: AiProviders;
   notifier?: AlertNotifier;
+  authMiddleware?: MiddlewareHandler<AppEnv>;
 }
 
 export function createApp(options: AppOptions = {}) {
-  const { runtimeMode = 'demo', store = new MemoryStore(), spApiClient, notifier } = options;
+  const { runtime = 'local', runtimeMode = 'demo', store = new MemoryStore(), spApiClient, notifier } = options;
   const liveClient = runtimeMode === 'live' ? spApiClient : undefined;
   const dataSource = liveClient ? 'live' : 'demo';
   const providers = options.aiProviders ?? createAiProviders(options);
-  const app = new Hono();
+  const app = new Hono<AppEnv>();
 
-  app.onError((_, c) => c.json({ error: 'ローカルAPIで処理を完了できませんでした。保存先や接続状態を確認してください。' }, 500));
+  app.onError((_, c) => c.json({ error: 'APIで処理を完了できませんでした。保存先や接続状態を確認してください。' }, 500));
   app.use('/api/*', async (c, next) => {
     const origin = c.req.header('Origin');
     if ((c.req.method === 'POST' || c.req.method === 'DELETE') && origin && origin !== new URL(c.req.url).origin) {
@@ -43,9 +48,16 @@ export function createApp(options: AppOptions = {}) {
     }
     await next();
   });
+  if (options.authMiddleware) app.use('/api/*', options.authMiddleware);
+
+  app.get('/api/auth/session', (c) => {
+    c.header('Cache-Control', 'no-store');
+    return c.json({ required: false, authenticated: true } satisfies AuthSessionResponse);
+  });
 
   app.get('/api/health', async (c) => c.json({
-    status: 'ok', mode: runtimeMode, dataSource, spApiConfigured: Boolean(spApiClient),
+    status: 'ok', mode: runtimeMode, dataSource, runtime, spApiConfigured: Boolean(spApiClient),
+    ...(runtime === 'cloud' && { cloudAuthRequired: c.var.cloudAuthRequired ?? false }),
     aiProviders: await getAiProviderStatuses(options),
   } satisfies HealthResponse));
 
@@ -102,31 +114,8 @@ export function createApp(options: AppOptions = {}) {
   });
 
   let activeRefresh: Promise<WatchlistRefreshResponse> | undefined;
-  async function refreshWatchlist(): Promise<WatchlistRefreshResponse> {
-    const watchlist = await store.getWatchlist();
-    const updatedAt = new Date().toISOString();
-    const snapshots: Product[] = [];
-    const skippedAsins: string[] = [];
-
-    for (const item of watchlist) {
-      const snapshot = liveClient
-        ? await liveClient.lookupProductByCode(item.asin).catch(() => null)
-        : item.source === 'sp-api' ? null : simulateDemoSnapshot(item);
-      if (snapshot && snapshot.asin === item.asin && snapshot.currentPrice > 0 && snapshot.pricingStatus !== 'unavailable') {
-        snapshots.push(liveClient ? { ...snapshot, source: 'sp-api' } : snapshot);
-      } else skippedAsins.push(item.asin);
-    }
-
-    const newAlerts = await store.recordSnapshotAndAlerts(snapshots, updatedAt);
-    const data = await store.load();
-    const requestedAsins = new Set(snapshots.map(({ asin }) => asin));
-    const updatedCount = data.watchlist.filter((item) => item.updatedAt === updatedAt && requestedAsins.has(item.asin)).length;
-    if (notifier) await Promise.allSettled(newAlerts.map(async (alert) => notifier(alert)));
-    return { ...watchlistResponse(data), updatedCount, newAlerts, skippedAsins };
-  }
-
   app.post('/api/watchlist/refresh', async (c) => {
-    activeRefresh ??= refreshWatchlist().finally(() => { activeRefresh = undefined; });
+    activeRefresh ??= refreshWatchlistItems({ store, liveClient, notifier }).finally(() => { activeRefresh = undefined; });
     return c.json(await activeRefresh);
   });
 

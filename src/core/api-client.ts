@@ -1,8 +1,8 @@
-/** ローカルAPIに接続し、切断時もサンプルで操作を続けられるようにする。 */
+/** ローカル・クラウドAPIとオフラインデモの接続をまとめる。 */
 import { evaluateDemoProduct } from './ai-evaluation';
 import type { AiEvaluation, AiEvaluationRequest } from './ai-evaluation';
 import type {
-  AiHistoryResponse, AlertReadResponse, AlertsResponse, CsvEnrichmentRequest, CsvEnrichmentResponse, HealthResponse,
+  AiHistoryResponse, AlertReadResponse, AlertsResponse, AuthSessionResponse, CsvEnrichmentRequest, CsvEnrichmentResponse, HealthResponse,
   ProductLookupResponse, ProductsResponse, WatchlistDeleteResponse, WatchlistRefreshResponse, WatchlistResponse,
   WatchlistUpsertRequest, WatchlistUpsertResponse,
 } from './api-types';
@@ -20,7 +20,16 @@ class ApiError extends Error {
   }
 }
 
+const authRequiredListeners = new Set<() => void>();
+let authRevision = 0;
+
+export function subscribeToAuthRequired(listener: () => void): () => void {
+  authRequiredListeners.add(listener);
+  return () => { authRequiredListeners.delete(listener); };
+}
+
 async function withDemoFallback<T>(path: string, fallback: () => T, init?: RequestInit, fallbackOnServerError = false): Promise<T> {
+  const requestAuthRevision = authRevision;
   let response: Response | undefined;
   let data: unknown;
   try {
@@ -29,16 +38,42 @@ async function withDemoFallback<T>(path: string, fallback: () => T, init?: Reque
   } catch (error) {
     if (init?.signal?.aborted) throw error;
   }
+  const errorData = data as { error?: string; authRequired?: boolean } | null | undefined;
+  if (response?.status === 401) {
+    if (errorData?.authRequired && requestAuthRevision === authRevision) {
+      authRequiredListeners.forEach((listener) => listener());
+    }
+    throw new ApiError(401, errorData?.error ?? '合言葉を入力してログインしてください。');
+  }
   if (!response || data === undefined || (fallbackOnServerError && response.status >= 500)) return fallback();
   if (!response.ok) {
-    const message = (data as { error?: string } | null)?.error;
-    throw new ApiError(response.status, message ?? 'API の呼び出しに失敗しました。');
+    throw new ApiError(response.status, errorData?.error ?? 'API の呼び出しに失敗しました。');
   }
   return data as T;
 }
 
 function jsonPost(request: object): RequestInit {
   return { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(request) };
+}
+
+export function getAuthSession(): Promise<AuthSessionResponse> {
+  return withDemoFallback('/api/auth/session', () => ({ required: false, authenticated: true }), { cache: 'no-store' });
+}
+
+function authConnectionError(): never {
+  throw new Error('認証APIに接続できませんでした。時間をおいて再度お試しください。');
+}
+
+export async function loginCloud(passcode: string): Promise<AuthSessionResponse> {
+  const session = await withDemoFallback<AuthSessionResponse>('/api/auth/login', authConnectionError, jsonPost({ passcode }));
+  authRevision++;
+  return session;
+}
+
+export async function logoutCloud(): Promise<AuthSessionResponse> {
+  const session = await withDemoFallback<AuthSessionResponse>('/api/auth/logout', authConnectionError, { method: 'POST' });
+  authRevision++;
+  return session;
 }
 
 export function getHealth(): Promise<HealthResponse> {

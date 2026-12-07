@@ -5,6 +5,7 @@ node_modules/
 dist/
 build/
 .vite/
+.wrangler/
 *.tsbuildinfo
 
 # Environment & Secrets (NEVER commit real credentials)

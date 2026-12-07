@@ -22,7 +22,8 @@
 |   |-- 01_architecture/
 |   |   |-- APP_FOUNDATION.md
 |   |   |-- MODULE_SPEC.md
-|   |   \-- PHASE3_SPEC.md
+|   |   |-- PHASE3_SPEC.md
+|   |   \-- PHASE5_CLOUD_SPEC.md
 |   |-- 02_ui_ux/
 |   |   |-- README.md
 |   |   \-- UI_UX_SPEC.md
@@ -31,6 +32,7 @@
 |   |   \-- ADR-002_ai_advisor_and_barcode.md
 |   |-- 04_guides/
 |   |   |-- AI_AND_SP_API_GUIDE.md
+|   |   |-- CLOUD_DEPLOY_GUIDE.md
 |   |   |-- CUSTOMIZE_PLUGIN_GUIDE.md
 |   |   \-- SETUP_WIN_MAC.md
 |   |-- REPO_MAP.md
@@ -41,6 +43,7 @@
 |-- scratch/
 |   \-- README.md
 |-- scripts/
+|   |-- cloud-deploy.mjs
 |   |-- compat/
 |   |   \-- fsevents/
 |   |       |-- index.mjs
@@ -51,6 +54,16 @@
 |   \-- verify.mjs
 |-- src/
 |   |-- App.tsx
+|   |-- cloud/
+|   |   |-- __tests__/
+|   |   |   |-- auth.test.ts
+|   |   |   |-- fake-kv.ts
+|   |   |   |-- kv-store.test.ts
+|   |   |   \-- worker.test.ts
+|   |   |-- auth.ts
+|   |   |-- kv-store.ts
+|   |   |-- types.ts
+|   |   \-- worker.ts
 |   |-- core/
 |   |   |-- __tests__/
 |   |   |   |-- api-client.test.ts
@@ -75,6 +88,7 @@
 |   |   |   |-- AiEvaluationCard.tsx
 |   |   |   |-- AiProviderSelector.tsx
 |   |   |   |-- AppShell.tsx
+|   |   |   |-- CloudAuthGate.tsx
 |   |   |   |-- ModuleLifecycle.tsx
 |   |   |   |-- PluginManagerView.tsx
 |   |   |   |-- ProductDetails.tsx
@@ -143,12 +157,15 @@
 |   |   |-- request-input.ts
 |   |   |-- sp-api-client.ts
 |   |   |-- sp-api-models.ts
-|   |   \-- storage.ts
+|   |   |-- storage.ts
+|   |   \-- watchlist-refresh.ts
 |   \-- styles/
+|       |-- cloud-auth.css
 |       \-- module-workflows.css
 |-- tsconfig.json
 |-- vite.config.ts
-\-- vitest.config.ts
+|-- vitest.config.ts
+\-- wrangler.jsonc
 ```
 
 ## ゾーン別ファイル一覧
@@ -158,18 +175,19 @@
 | パス | 行数 | 概要 |
 | --- | ---: | --- |
 | `.editorconfig` | 12 | — |
-| `.env.example` | 30 | メキナビ（Mekinavi）環境変数テンプレート |
+| `.env.example` | 33 | メキナビ（Mekinavi）環境変数テンプレート |
 | `.gitattributes` | 24 | Enforce LF line endings across Windows and macOS for cross-platform consistency |
-| `.gitignore` | 34 | Dependencies |
+| `.gitignore` | 35 | Dependencies |
 | `AGENTS.md` | 70 | AGENTS.md — プロジェクト共通ルール（ハーネス憲法） |
 | `LICENSE` | 21 | — |
-| `README.md` | 77 | メキナビ（Mekinavi） |
+| `README.md` | 81 | メキナビ（Mekinavi） |
 | `index.html` | 12 | — |
 | `package-lock.json` | 3725 | — |
-| `package.json` | 44 | — |
+| `package.json` | 45 | — |
 | `tsconfig.json` | 18 | — |
 | `vite.config.ts` | 26 | Web開発サーバーとCSSの設定。 |
 | `vitest.config.ts` | 9 | ブラウザー起動不要で共通ロジックとHonoのルートを検証する。 |
+| `wrangler.jsonc` | 26 | — |
 
 ### docs/
 
@@ -181,11 +199,13 @@
 | `docs/01_architecture/APP_FOUNDATION.md` | 69 | アプリ基盤アーキテクチャ（APP_FOUNDATION.md） |
 | `docs/01_architecture/MODULE_SPEC.md` | 81 | オプション（プラグイン）標準規格（MODULE_SPEC.md） |
 | `docs/01_architecture/PHASE3_SPEC.md` | 72 | Phase 3 実装仕様書（PHASE3_SPEC.md） |
+| `docs/01_architecture/PHASE5_CLOUD_SPEC.md` | 38 | Phase 5 クラウド版設計仕様書（PHASE5_CLOUD_SPEC.md） |
 | `docs/02_ui_ux/README.md` | 13 | UI/UX設計エリア（docs/02_ui_ux/） |
 | `docs/02_ui_ux/UI_UX_SPEC.md` | 121 | UI/UX 設計仕様書（UI_UX_SPEC.md） |
 | `docs/03_decisions/ADR-001_tech_stack_and_harness.md` | 54 | ADR-001: 技術スタック・クロスプラットフォーム方針・ハーネス構成 |
 | `docs/03_decisions/ADR-002_ai_advisor_and_barcode.md` | 41 | ADR-002: AI仕入れ参謀のアプリ内完結方式とバーコード（JAN）リサーチ標準搭載 |
 | `docs/04_guides/AI_AND_SP_API_GUIDE.md` | 73 | AI接続先 ＆ Amazon SP-API 設定ガイド（非エンジニア向け） |
+| `docs/04_guides/CLOUD_DEPLOY_GUIDE.md` | 100 | 無料クラウド版 公開ガイド（Cloudflare Workers・24時間稼働＆スマホ対応） |
 | `docs/04_guides/CUSTOMIZE_PLUGIN_GUIDE.md` | 59 | オプション機能追加 ＆ 勉強用カスタマイズガイド |
 | `docs/04_guides/SETUP_WIN_MAC.md` | 81 | 初回起動ガイド（Windows / macOS 対応） |
 | `docs/REPO_MAP.md` | - (auto) | 自動生成されるリポジトリ地図 |
@@ -195,7 +215,7 @@
 
 | パス | 行数 | 概要 |
 | --- | ---: | --- |
-| `src/App.tsx` | 146 | 画面切替、モジュール設定、商品データをまとめる。 |
+| `src/App.tsx` | 195 | 画面切替、モジュール設定、商品データをまとめる。 |
 | `src/index.css` | 278 | メキナビ（Mekinavi）の配色・レイアウト・共通コントロール。 |
 | `src/main.tsx` | 10 | ブラウザーでReactアプリを起動する。 |
 
@@ -203,13 +223,13 @@
 
 | パス | 行数 | 概要 |
 | --- | ---: | --- |
-| `src/core/__tests__/api-client.test.ts` | 44 | サーバー切断と、APIが返した入力エラーを区別する。 |
+| `src/core/__tests__/api-client.test.ts` | 98 | サーバー切断と、APIが返した入力エラーを区別する。 |
 | `src/core/__tests__/csv-parser.test.ts` | 56 | — |
 | `src/core/__tests__/demo-data.test.ts` | 42 | 仕入れ試算、一次判定、サンプル履歴の整合性を確認する。 |
 | `src/core/__tests__/module-registry.test.ts` | 67 | 自動検出順序と有効設定の読み書きを確認する。 |
 | `src/core/ai-evaluation.ts` | 56 | デモ判定とAI APIの共通リクエスト・レスポンス。 |
-| `src/core/api-client.ts` | 121 | ローカルAPIに接続し、切断時もサンプルで操作を続けられるようにする。 |
-| `src/core/api-types.ts` | 99 | ローカルAPIとブラウザーで共有する応答型。 |
+| `src/core/api-client.ts` | 156 | ローカル・クラウドAPIとオフラインデモの接続をまとめる。 |
+| `src/core/api-types.ts` | 106 | サーバーとブラウザーで共有するAPIの応答型。 |
 | `src/core/browser-storage.ts` | 26 | 永続化を利用できないブラウザーでもセッション中の操作を継続する。 |
 | `src/core/csv-enrichment.ts` | 58 | サーバーとオフラインの両方で使う Keepa CSV の利益試算。 |
 | `src/core/csv-parser.ts` | 140 | Keepa CSV の読み込みと補完結果の書き出し。 |
@@ -224,10 +244,11 @@
 | `src/core/ui/AiEvaluationCard.tsx` | 41 | AI判定結果または接続先の準備状況。 |
 | `src/core/ui/AiProviderSelector.tsx` | 48 | 設定とAI参謀で共有する接続先選択とセットアップ案内。 |
 | `src/core/ui/AppShell.tsx` | 153 | アプリ共通のナビゲーションとクイック検索。 |
+| `src/core/ui/CloudAuthGate.tsx` | 50 | 合言葉保護が有効なときに表示するログイン画面。 |
 | `src/core/ui/ModuleLifecycle.tsx` | 35 | 有効なモジュールの準備と後片付けを順番に実行する。 |
 | `src/core/ui/PluginManagerView.tsx` | 52 | モジュールのオン・オフと追加手順。 |
 | `src/core/ui/ProductDetails.tsx` | 69 | 商品画面に共通の表示形式と手数料・判定バッジ。 |
-| `src/core/ui/SettingsView.tsx` | 40 | SP-API動作モードとAIプロバイダーの設定。 |
+| `src/core/ui/SettingsView.tsx` | 71 | 稼働環境、SP-API 動作モード、AI 接続先の設定。 |
 | `src/core/ui/WatchlistRegistration.tsx` | 48 | 商品と仕入れ額を監視リストへ登録する共通アクション。 |
 | `src/core/use-local-data.ts` | 112 | 標準モジュールで共有する監視データとAI履歴。 |
 | `src/core/watchlist-state.ts` | 120 | デモと保存層で共通の監視リスト、スナップショット、アラート処理。 |
@@ -237,13 +258,13 @@
 | パス | 行数 | 概要 |
 | --- | ---: | --- |
 | `src/server/__tests__/ai-provider.test.ts` | 96 | — |
-| `src/server/__tests__/app.test.ts` | 218 | HonoルートをHTTPサーバーなしで確認する。 |
+| `src/server/__tests__/app.test.ts` | 224 | HonoルートをHTTPサーバーなしで確認する。 |
 | `src/server/__tests__/notifier.test.ts` | 23 | — |
 | `src/server/__tests__/sp-api-client.test.ts` | 124 | — |
 | `src/server/__tests__/storage.test.ts` | 108 | — |
 | `src/server/ai-provider.ts` | 104 | AI 接続先ごとの判定アダプター。 |
 | `src/server/ai-verdict.ts` | 47 | Gemini とローカル CLI の共通判定フォーマット。 |
-| `src/server/app.ts` | 205 | Node.js に依存しない Hono API のルート。 |
+| `src/server/app.ts` | 194 | Node.js に依存しない Hono API のルート。 |
 | `src/server/cli-ai-runner.ts` | 119 | インストール済みの AI CLI を使ったローカル仕入れ判定。 |
 | `src/server/cli-process.ts` | 104 | 許可したローカル CLI の実行ファイル解決とプロセス管理。 |
 | `src/server/index.ts` | 45 | .env を読み込み、PC 内で Hono API を起動する。 |
@@ -253,7 +274,21 @@
 | `src/server/request-input.ts` | 49 | 外部から渡された JSON と商品スナップショットの入力確認。 |
 | `src/server/sp-api-client.ts` | 175 | 日本向け Amazon Selling Partner API の商品検索。 |
 | `src/server/sp-api-models.ts` | 130 | Amazon SP-API の応答から使用する項目。 |
-| `src/server/storage.ts` | 87 | 保存先に依存しないアプリのデータアクセス。 |
+| `src/server/storage.ts` | 103 | 保存先に依存しないアプリのデータアクセス。 |
+| `src/server/watchlist-refresh.ts` | 36 | 手動更新と定期更新で共通の価格監視処理。 |
+
+### src/cloud/
+
+| パス | 行数 | 概要 |
+| --- | ---: | --- |
+| `src/cloud/__tests__/auth.test.ts` | 90 | — |
+| `src/cloud/__tests__/fake-kv.ts` | 10 | — |
+| `src/cloud/__tests__/kv-store.test.ts` | 84 | — |
+| `src/cloud/__tests__/worker.test.ts` | 126 | — |
+| `src/cloud/auth.ts` | 78 | Web Crypto と同一オリジンの Cookie を使ったクラウド版の合言葉認証。 |
+| `src/cloud/kv-store.ts` | 39 | リクエストごとに Cloudflare KV から状態を読み込む保存アダプター。 |
+| `src/cloud/types.ts` | 33 | Cloudflare Worker で利用するバインディングの最小限の型。 |
+| `src/cloud/worker.ts` | 61 | Cloudflare Workers で API、静的ファイル、定期価格監視を提供する。 |
 
 ### src/modules/
 
@@ -296,10 +331,11 @@
 
 | パス | 行数 | 概要 |
 | --- | ---: | --- |
+| `scripts/cloud-deploy.mjs` | 24 | フロントエンドをビルドしてから Cloudflare Workers にデプロイする。 |
 | `scripts/compat/fsevents/index.mjs` | 2 | 任意のネイティブ監視を無効にし、呼び出し元のNode.js監視へ切り替える。 |
 | `scripts/compat/fsevents/package.json` | 7 | — |
 | `scripts/dev.mjs` | 45 | ViteとローカルAPIを同時に起動し、終了時に両方を停止する。 |
-| `scripts/generate-repo-map.mjs` | 194 | リポジトリの構成を Markdown にまとめる。 |
+| `scripts/generate-repo-map.mjs` | 195 | リポジトリの構成を Markdown にまとめる。 |
 | `scripts/harness-check.mjs` | 217 | リポジトリ構成とモジュール規格を検証する。 |
 | `scripts/verify.mjs` | 32 | ハーネス・型チェック・テスト・ビルドを順に実行する。 |
 
@@ -313,6 +349,7 @@
 
 | パス | 行数 | 概要 |
 | --- | ---: | --- |
+| `src/styles/cloud-auth.css` | 14 | — |
 | `src/styles/module-workflows.css` | 102 | 標準モジュールの操作・状態表示。 |
 
 ## 登録モジュール

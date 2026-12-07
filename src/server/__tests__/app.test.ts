@@ -24,9 +24,15 @@ describe('Hono API', () => {
     const response = await app.request('/api/health');
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toEqual({
-      status: 'ok', mode: 'demo', dataSource: 'demo',
+      status: 'ok', mode: 'demo', dataSource: 'demo', runtime: 'local',
       spApiConfigured: false, aiProviders: { demo: 'ready', gemini: 'needsSetup', cli: 'unavailable' },
     });
+  });
+
+  it('ローカル版は合言葉なしで利用できる', async () => {
+    const response = await app.request('/api/auth/session');
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toEqual({ required: false, authenticated: true });
   });
 
   it('商品一覧を返す', async () => {

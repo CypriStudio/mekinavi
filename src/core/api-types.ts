@@ -1,4 +1,4 @@
-/** ローカルAPIとブラウザーで共有する応答型。 */
+/** サーバーとブラウザーで共有するAPIの応答型。 */
 import type { AiEvaluation } from './ai-evaluation';
 import type { Product, ScreeningVerdict, evaluateRuleBasedScreening } from './demo-data';
 import type { AppRuntimeMode } from './module-types';
@@ -8,8 +8,15 @@ export interface HealthResponse {
   status: 'ok' | 'offline';
   mode: AppRuntimeMode;
   dataSource: 'demo' | 'live';
+  runtime?: 'local' | 'cloud';
+  cloudAuthRequired?: boolean;
   spApiConfigured: boolean;
   aiProviders: { demo: 'ready'; gemini: 'needsSetup' | 'ready'; cli: 'ready' | 'needsSetup' | 'unavailable' };
+}
+
+export interface AuthSessionResponse {
+  required: boolean;
+  authenticated: boolean;
 }
 
 export interface ProductsResponse {

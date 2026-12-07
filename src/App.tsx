@@ -1,7 +1,7 @@
 /** 画面切替、モジュール設定、商品データをまとめる。 */
 import { isValidElement, useEffect, useMemo, useRef, useState } from 'react';
-import { enrichCsv, getHealth, lookupProduct } from './core/api-client';
-import type { HealthResponse, ProductLookupResponse } from './core/api-types';
+import { enrichCsv, getAuthSession, getHealth, logoutCloud, lookupProduct, subscribeToAuthRequired } from './core/api-client';
+import type { AuthSessionResponse, HealthResponse, ProductLookupResponse } from './core/api-types';
 import { normalizeProductCode } from './core/demo-data';
 import { loadEnabledMap, modules, saveEnabledMap } from './core/module-registry';
 import type { AppModuleComponentProps } from './core/module-types';
@@ -10,6 +10,7 @@ import { useTheme } from './core/theme';
 import { useLocalData } from './core/use-local-data';
 import { toProduct } from './core/watchlist-state';
 import { AppShell, MODULES_PAGE, SETTINGS_PAGE } from './core/ui/AppShell';
+import { CloudAuthGate } from './core/ui/CloudAuthGate';
 import { ModuleLifecycle } from './core/ui/ModuleLifecycle';
 import { PluginManagerView } from './core/ui/PluginManagerView';
 import { SettingsView } from './core/ui/SettingsView';
@@ -17,6 +18,53 @@ import { SettingsView } from './core/ui/SettingsView';
 const BARCODE_MODULE = 'barcode-research';
 
 export default function App() {
+  const theme = useTheme();
+  const [authSession, setAuthSession] = useState<AuthSessionResponse | null>(null);
+  const [sessionError, setSessionError] = useState(false);
+  const [sessionAttempt, setSessionAttempt] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    void getAuthSession().then(
+      (session) => { if (active) setAuthSession(session); },
+      () => { if (active) setSessionError(true); },
+    );
+    return () => { active = false; };
+  }, [sessionAttempt]);
+
+  useEffect(() => subscribeToAuthRequired(() => {
+    setAuthSession({ required: true, authenticated: false });
+  }), []);
+
+  if (!authSession) {
+    return (
+      <main className="cloud-auth-layout">
+        <section className="panel cloud-auth-card">
+          {sessionError ? (
+            <>
+              <p role="alert">ログイン状態を確認できませんでした。</p>
+              <button type="button" className="button secondary" onClick={() => {
+                setSessionError(false);
+                setSessionAttempt((attempt) => attempt + 1);
+              }}>再試行</button>
+            </>
+          ) : <p role="status">メキナビを起動しています…</p>}
+        </section>
+      </main>
+    );
+  }
+  if (authSession.required && !authSession.authenticated) return <CloudAuthGate onLogin={setAuthSession} />;
+
+  async function logout() {
+    setAuthSession(await logoutCloud());
+  }
+
+  return <AppWorkspace {...theme} onLogout={authSession.required ? logout : undefined} />;
+}
+
+type WorkspaceProps = ReturnType<typeof useTheme> & { onLogout?: () => Promise<void> };
+
+function AppWorkspace({ theme, toggleTheme, onLogout }: WorkspaceProps) {
   const [enabled, setEnabled] = useState(() => loadEnabledMap(modules));
   const [page, setPage] = useState(() => modules.find(({ manifest }) => enabled[manifest.id])?.manifest.id ?? MODULES_PAGE);
   const [aiProvider, setAiProvider] = useState(() => loadSettings().aiProvider);
@@ -29,7 +77,6 @@ export default function App() {
   const [lookupCameraOpen, setLookupCameraOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const latestLookup = useRef<AbortController | null>(null);
-  const { theme, toggleTheme } = useTheme();
   const { dataNotice, ...localData } = useLocalData(aiProvider);
   const products = useMemo(() => localData.watchlist.map(toProduct), [localData.watchlist]);
 
@@ -44,6 +91,8 @@ export default function App() {
     let active = true;
     void getHealth().then((response) => {
       if (active) setHealth(response);
+    }).catch(() => {
+      if (active) setNotice('動作モードを確認できませんでした。');
     });
     return () => {
       active = false;
@@ -104,7 +153,7 @@ export default function App() {
 
   function renderPage() {
     if (page === SETTINGS_PAGE) {
-      return <SettingsView settings={{ aiProvider, runtimeMode }} health={health} onProviderChange={setAiProvider} />;
+      return <SettingsView settings={{ aiProvider, runtimeMode }} health={health} onProviderChange={setAiProvider} onLogout={onLogout} />;
     }
     if (!currentModule) {
       return <PluginManagerView modules={modules} enabled={enabled}

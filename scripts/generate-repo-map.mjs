@@ -7,7 +7,7 @@ export const repoRoot = fileURLToPath(new URL('../', import.meta.url));
 export const mapPath = 'docs/REPO_MAP.md';
 export const mapUpdateMessage = 'リポジトリ地図が見つからないか、内容が古くなっています。npm run map を実行してください。';
 
-const ignoredDirectories = new Set(['.git', 'node_modules', 'dist', 'build', '.vite', 'data', '.idea']);
+const ignoredDirectories = new Set(['.git', 'node_modules', 'dist', 'build', '.vite', '.wrangler', 'data', '.idea']);
 const localFile = /^(?:\.env(?!\.example$)(?:\..*)?|\.DS_Store|Thumbs\.db|desktop\.ini)$|\.(?:log|pem|key|tsbuildinfo)$/;
 
 export function scanRepo(rootDir, skipEntry) {
@@ -128,6 +128,7 @@ export function buildRepoMap(rootDir) {
     ['src/（アプリ入口）', (path) => /^src\/[^/]+$/.test(path)],
     ['src/core/', (path) => path.startsWith('src/core/')],
     ['src/server/', (path) => path.startsWith('src/server/')],
+    ['src/cloud/', (path) => path.startsWith('src/cloud/')],
     ['src/modules/', (path) => path.startsWith('src/modules/')],
     ['scripts/', (path) => path.startsWith('scripts/')],
     ['scratch/', (path) => path.startsWith('scratch/')],

@@ -32,7 +32,7 @@ node -v
 
 ### 方法B：Git を使う場合
 ```bash
-git clone <リポジトリのURL>
+git clone https://github.com/CypriStudio/mekinavi.git
 cd mekinavi
 ```
 
