@@ -1,7 +1,10 @@
 /** モジュールの登録・実行に使う共通の型。 */
 import type { ComponentType } from 'react';
 import type { AiEvaluation } from './ai-evaluation';
-import type { ProductLookupResponse } from './api-types';
+import type {
+  AiHistoryEntry, CsvEnrichmentResponse, PriceAlert, ProductLookupResponse,
+  WatchlistItem, WatchlistRefreshResponse, WatchlistUpsertRequest,
+} from './api-types';
 import type { Product } from './demo-data';
 import type { AiProvider } from './settings';
 
@@ -39,6 +42,16 @@ export interface AppModuleContext {
 export interface AppModuleComponentProps {
   context: AppModuleContext;
   products: readonly Product[];
+  watchlist: readonly WatchlistItem[];
+  watchlistPending: boolean;
+  alerts: readonly PriceAlert[];
+  unreadAlertCount: number;
+  aiHistory: readonly AiHistoryEntry[];
+  upsertWatchlist: (input: WatchlistUpsertRequest) => Promise<WatchlistItem>;
+  removeWatchlist: (asin: string) => Promise<void>;
+  refreshWatchlist: () => Promise<WatchlistRefreshResponse>;
+  markAlertRead: (id: string) => Promise<void>;
+  enrichKeepaCsv: (csvText: string, defaultCostRatio?: number) => Promise<CsvEnrichmentResponse>;
   selectedProduct: Product | null;
   selectProduct: (product: Product) => void;
   query: string;
@@ -46,6 +59,8 @@ export interface AppModuleComponentProps {
   lookupPending: boolean;
   lookupError: string | null;
   lookupProduct: (code: string) => void;
+  lookupCameraOpen: boolean;
+  setLookupCameraOpen: (open: boolean) => void;
   navigateToModule: (id: string) => void;
   aiProvider: AiProvider;
   setAiProvider: (provider: AiProvider) => void;

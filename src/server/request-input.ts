@@ -27,7 +27,7 @@ export function parseRequestedProduct(value: unknown): Product | undefined {
   const product: Parameters<typeof createProductSnapshot>[0] = {
     asin, jan, title: raw.title.trim(), currentPrice: raw.currentPrice,
     gating: raw.gating === 'allowed' || raw.gating === 'restricted' ? raw.gating : 'unknown',
-    source: 'csv',
+    source: raw.source === 'sp-api' || raw.source === 'demo' ? raw.source : 'csv',
   };
   const demo = findDemoProduct(asin);
   if (demo) product.demoAiVerdict = demo.demoAiVerdict;

@@ -59,10 +59,12 @@ export function offlineDelete(asin: string) {
 export function offlineRefresh() {
   return change((current) => {
     const snapshots = current.watchlist.map((item) => simulateDemoSnapshot(item));
-    const newAlerts = recordPriceSnapshots(current, snapshots, new Date().toISOString());
+    const updatedAt = new Date().toISOString();
+    const newAlerts = recordPriceSnapshots(current, snapshots, updatedAt);
     const skippedAsins = snapshots.filter((product) => product.currentPrice <= 0 || product.pricingStatus === 'unavailable')
       .map(({ asin }) => asin);
-    return { ...watchlistResponse(current), newAlerts, skippedAsins };
+    const updatedCount = current.watchlist.filter((item) => item.updatedAt === updatedAt && !skippedAsins.includes(item.asin)).length;
+    return { ...watchlistResponse(current), updatedCount, newAlerts, skippedAsins };
   });
 }
 

@@ -24,8 +24,10 @@ interface AppShellProps {
   mode: AppRuntimeMode;
   theme: 'light' | 'dark';
   notice: string | null;
+  unreadAlertCount: number;
   onNavigate: (id: string) => void;
   onLookup: (code: string) => void;
+  onOpenCamera: () => void;
   onToggleTheme: () => void;
   children: ReactNode;
 }
@@ -35,7 +37,9 @@ const groups: readonly { category: ModuleCategory; name: string }[] = [
   { category: 'optional', name: '追加オプション' },
 ];
 
-export function AppShell({ modules, page, mode, theme, notice, onNavigate, onLookup, onToggleTheme, children }: AppShellProps) {
+export function AppShell({
+  modules, page, mode, theme, notice, unreadAlertCount, onNavigate, onLookup, onOpenCamera, onToggleTheme, children,
+}: AppShellProps) {
   const [collapsed, setCollapsed] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [search, setSearch] = useState('');
@@ -60,11 +64,16 @@ export function AppShell({ modules, page, mode, theme, notice, onNavigate, onLoo
   }
 
   function navButton(id: string, label: string, Icon: LucideIcon) {
+    const showAlerts = id === 'mini-keepa' && unreadAlertCount > 0;
+    const accessibleLabel = showAlerts ? `${label}（未読アラート ${unreadAlertCount}件）` : label;
     return (
-      <button type="button" key={id} className="nav-button" title={label}
-        aria-label={label} aria-current={page === id ? 'page' : undefined} onClick={() => navigate(id)}>
+      <button type="button" key={id} className="nav-button" title={accessibleLabel}
+        aria-label={accessibleLabel} aria-current={page === id ? 'page' : undefined} onClick={() => navigate(id)}>
         <Icon size={18} aria-hidden="true" />
         <span className="nav-label">{label}</span>
+        {showAlerts && <span className="nav-alert-count badge" data-tone="danger" aria-hidden="true">
+          {unreadAlertCount > 99 ? '99+' : unreadAlertCount}
+        </span>}
       </button>
     );
   }
@@ -119,7 +128,7 @@ export function AppShell({ modules, page, mode, theme, notice, onNavigate, onLoo
               <button className="search-submit" type="submit" aria-label="クイック検索を実行">Enter</button>
             </form>
             <button type="button" className="icon-button" title="バーコード読取" aria-label="バーコード読取"
-              onClick={() => navigate('barcode-research')}><Camera size={19} /></button>
+              onClick={() => { setDrawerOpen(false); onOpenCamera(); }}><Camera size={19} /></button>
             <div className="utility-spacer" />
             <span className="badge" data-tone={mode === 'demo' ? 'accent' : 'success'}>
               {mode === 'demo' ? <Gamepad2 size={15} aria-hidden="true" /> : <span className="status-dot" />}

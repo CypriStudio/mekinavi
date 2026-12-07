@@ -2,7 +2,7 @@
   "id": "ai-advisor",
   "name": "AI仕入れ参謀",
   "version": "0.1.0",
-  "description": "商品を選ぶと、仕入れランク・上限額・注意点を確認できます。",
+  "description": "仕入れランク・上限額・注意点をAIで判定し、結果を履歴で見直せます。",
   "category": "core",
   "defaultEnabled": true,
   "supportsDemoMode": true,

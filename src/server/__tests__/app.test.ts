@@ -115,7 +115,7 @@ describe('Phase 3A API', () => {
     const refresh = await post(target, '/api/watchlist/refresh');
     expect(refresh.status).toBe(200);
     const refreshed = await refresh.json();
-    expect(refreshed).toMatchObject({ unreadAlertCount: 1, skippedAsins: [] });
+    expect(refreshed).toMatchObject({ updatedCount: 1, unreadAlertCount: 1, skippedAsins: [] });
     const [alert] = refreshed.newAlerts;
     expect(alert).toMatchObject({ asin: product.asin, read: false });
     expect(alert.currentPrice).toBeLessThan(product.currentPrice);
@@ -157,10 +157,12 @@ describe('Phase 3A API', () => {
   it('デモ更新で保存済みの実価格をシミュレーションで上書きしない', async () => {
     const store = new MemoryStore({ watchlist: [], alerts: [], aiHistory: [] });
     const realProduct = { ...product, asin: 'B0TEST0001', currentPrice: 6500, source: 'sp-api' as const };
-    await store.upsertWatchlist(realProduct);
-    const response = await post(createApp({ store }), '/api/watchlist/refresh');
+    const target = createApp({ store });
+    await expect((await post(target, '/api/watchlist', { product: realProduct })).json())
+      .resolves.toMatchObject({ item: { asin: realProduct.asin, source: 'sp-api' } });
+    const response = await post(target, '/api/watchlist/refresh');
     await expect(response.json()).resolves.toMatchObject({
-      skippedAsins: [realProduct.asin], watchlist: [{ currentPrice: 6500 }], newAlerts: [],
+      updatedCount: 0, skippedAsins: [realProduct.asin], watchlist: [{ currentPrice: 6500 }], newAlerts: [],
     });
   });
 

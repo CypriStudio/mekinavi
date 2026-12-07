@@ -2,7 +2,7 @@
   "id": "barcode-research",
   "name": "バーコード検索",
   "version": "0.1.0",
-  "description": "ASIN・JANで商品を検索し、出品可否と仕入れの目安を確認します。",
+  "description": "カメラやASIN・JAN入力で商品を検索し、出品可否と仕入れの目安を確認します。",
   "category": "core",
   "defaultEnabled": true,
   "supportsDemoMode": true,

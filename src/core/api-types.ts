@@ -65,6 +65,7 @@ export interface WatchlistResponse {
 export interface WatchlistUpsertResponse { item: WatchlistItem }
 export interface WatchlistDeleteResponse { removed: boolean }
 export interface WatchlistRefreshResponse extends WatchlistResponse {
+  updatedCount: number;
   newAlerts: PriceAlert[];
   skippedAsins: string[];
 }

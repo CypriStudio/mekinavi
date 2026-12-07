@@ -2,7 +2,7 @@
   "id": "mini-keepa",
   "name": "ミニKeepa",
   "version": "0.1.0",
-  "description": "サンプル商品の価格・順位を確認し、仕入れ額と利益を試算します。",
+  "description": "監視商品の価格と順位を記録し、目標価格アラートと仕入れ利益を確認できます。",
   "category": "core",
   "defaultEnabled": true,
   "supportsDemoMode": true,

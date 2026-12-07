@@ -1,0 +1,102 @@
+/* 標準モジュールの操作・状態表示。 */
+.nav-button { position: relative; }
+.nav-alert-count.badge {
+  margin-left: auto;
+  padding: 0.08rem 0.38rem;
+  font-size: 0.72rem;
+  line-height: 1.3;
+}
+
+@media (min-width: 861px) {
+  [data-collapsed="true"] .nav-alert-count {
+    position: absolute;
+    top: 0.12rem;
+    right: 0;
+  }
+}
+
+.price-alerts {
+  border-color: var(--warning);
+  background: var(--warning-soft);
+}
+
+.price-alerts h2 { color: var(--warning); }
+.price-alerts li { padding: 0.65rem 0 0; }
+.price-alerts li + li { border-top: 1px solid var(--border); margin-top: 0.65rem; }
+.watchlist-edit { margin: 0.75rem 0; min-width: 0; }
+.watchlist-registration { display: grid; gap: 0.3rem; }
+
+.chart-readout {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem 1rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.55rem;
+  background: var(--surface-muted);
+  font-size: 0.82rem;
+}
+
+.chart-readout[data-active="true"] { border-color: var(--accent); }
+.chart-readout time { color: var(--accent); font-weight: 700; }
+.chart-readout dl { display: flex; flex-wrap: wrap; gap: 0.2rem 1rem; }
+.chart-readout dl > div { display: flex; gap: 0.35rem; }
+.chart-readout dt { color: var(--muted); }
+.chart-readout dd { font-weight: 650; }
+.chart-surface { position: relative; }
+.chart-canvas { cursor: crosshair; touch-action: pan-y; }
+.chart-crosshair-track { position: absolute; pointer-events: none; }
+.chart-crosshair { position: absolute; inset-block: 0; border-left: 1px dashed var(--text); }
+
+.camera-scanner { display: grid; gap: 0.75rem; scroll-margin-top: 5.5rem; }
+.camera-video {
+  width: min(100%, 42rem);
+  max-height: min(45vh, 28rem);
+  min-height: 6rem;
+  object-fit: contain;
+  border: 1px solid var(--border);
+  border-radius: 0.65rem;
+  background: var(--surface-muted);
+}
+
+.camera-video[hidden] { display: none; }
+.lookup-product { display: flex; align-items: center; gap: 0.8rem; min-width: 0; }
+.lookup-product-image { flex-shrink: 0; object-fit: contain; border: 1px solid var(--border); border-radius: 0.55rem; }
+.lookup-actions { column-gap: 0.9rem; }
+
+.csv-drop-zone {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  padding: clamp(1rem, 3vw, 1.8rem);
+  border: 1px dashed var(--accent);
+  border-radius: 0.65rem;
+  color: var(--accent);
+  background: var(--surface);
+  text-align: center;
+}
+
+.csv-drop-zone[data-drag-over="true"] { background: var(--accent-soft); }
+.csv-file-picker { position: relative; cursor: pointer; }
+.csv-file-picker:focus-within { outline: 2px solid var(--accent); outline-offset: 3px; }
+.csv-file-picker:has(input:disabled) { opacity: 0.62; cursor: default; }
+.csv-source { overflow-wrap: anywhere; margin-top: 0.55rem; }
+.csv-issues summary { cursor: pointer; color: var(--accent); }
+.csv-filters { align-items: center; }
+.csv-filters > .field { margin-left: auto; }
+.csv-row-actions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0.3rem; min-width: 10.5rem; }
+.workflow-product-cell { min-width: 9rem; max-width: 17rem; white-space: normal; overflow-wrap: anywhere; }
+.workflow-decision { scroll-margin-top: 5.5rem; }
+.workflow-decision .result-card { margin-top: 0.55rem; }
+.history-detail { margin-top: 0.65rem; }
+.history-table { margin-top: 0.65rem; }
+.history-table tbody tr { cursor: pointer; }
+.history-table tbody tr:hover, .history-table [data-selected="true"] { background: var(--accent-soft); }
+.history-entry { color: var(--accent); font-weight: 650; text-align: left; }
+.history-entry:hover { text-decoration: underline; }
+
+@media (max-width: 560px) {
+  .csv-filters > .field { margin-left: 0; }
+}

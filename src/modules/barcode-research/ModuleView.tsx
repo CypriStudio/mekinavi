@@ -7,9 +7,12 @@ import type { AppModuleComponentProps } from '../../core/module-types';
 import type { ProductLookupResponse } from '../../core/api-types';
 import { AiEvaluationAction } from '../../core/ui/AiEvaluationAction';
 import { formatNumber, formatRoi, formatYen, GatingBadge, MoneyField, ScreeningBadge } from '../../core/ui/ProductDetails';
+import { WatchlistRegistration } from '../../core/ui/WatchlistRegistration';
+import { keepaProductUrl } from './barcode';
+import { CameraScanner, DemoBarcodeButtons } from './CameraScanner';
 
 export function ModuleView(props: AppModuleComponentProps) {
-  const { query, lookupResult, lookupProduct, lookupPending, lookupError, products } = props;
+  const { query, lookupResult, lookupProduct, lookupPending, lookupError, lookupCameraOpen, setLookupCameraOpen } = props;
 
   return (
     <div className="page-stack">
@@ -23,11 +26,15 @@ export function ModuleView(props: AppModuleComponentProps) {
           <h2>商品を検索</h2>
           <LookupForm key={query} query={query} lookupProduct={lookupProduct} />
           <p className="small muted">バーコードリーダーを使う場合は、入力欄にカーソルを合わせてから読み取ります。</p>
-          {products[0] && <button type="button" className="button secondary" onClick={() => lookupProduct(products[0].jan)}>
-            <Camera size={17} aria-hidden="true" /> デモ商品を読み取る
-          </button>}
+          {!lookupCameraOpen && <>
+            <button type="button" className="button secondary" onClick={() => setLookupCameraOpen(true)}>
+              <Camera size={17} aria-hidden="true" /> カメラで読み取る
+            </button>
+            <DemoBarcodeButtons onSelect={lookupProduct} />
+          </>}
         </div>
       </section>
+      {lookupCameraOpen && <CameraScanner onScan={lookupProduct} onClose={() => setLookupCameraOpen(false)} />}
 
       {(lookupPending || lookupError || (query && !lookupResult)) && <div aria-live="polite">
         {lookupPending && <p className="notice">「{query}」を検索しています…</p>}
@@ -67,10 +74,14 @@ function LookupResult({ lookup, props }: { lookup: ProductLookupResponse; props:
   return (
     <>
       <section className="panel product-header" aria-label="商品検索結果">
-        <div>
-          <p className="small muted">{product.category}</p>
-          <h2>{product.title}</h2>
-          <p className="small muted code">ASIN {product.asin} · JAN {product.jan}</p>
+        <div className="lookup-product">
+          {product.imageUrl && <img src={product.imageUrl} className="lookup-product-image" width={72} height={72}
+            alt="" referrerPolicy="no-referrer" />}
+          <div>
+            <p className="small muted">{product.category}</p>
+            <h2>{product.title}</h2>
+            <p className="small muted code">ASIN {product.asin}{product.jan && ` · JAN ${product.jan}`}</p>
+          </div>
         </div>
         <div className="badge-row"><GatingBadge gating={product.gating} /><ScreeningBadge verdict={verdict} /></div>
       </section>
@@ -81,12 +92,12 @@ function LookupResult({ lookup, props }: { lookup: ProductLookupResponse; props:
         <div className="panel"><dt>出品者数</dt><dd>{formatNumber(product.sellerCount)}人</dd></div>
       </dl>
       <section className="panel">
-        <div className="row-between"><h2>利益試算と一次判定</h2><ScreeningBadge verdict={verdict} /></div>
+        <div className="row-between"><h2>利益試算と無料の一次判定</h2><ScreeningBadge verdict={verdict} /></div>
         <p className="muted">{reason}</p>
         <div className="field-row">
           <MoneyField label="仕入れ額（円）" value={cost} onChange={setCost} />
           <div>
-            <p>手数料 {formatYen(totalFees)} · 純利益 {formatYen(netProfit)} · ROI {formatRoi(roi)}</p>
+            <p>FBA手数料{product.feesEstimated ? '（概算）' : ''} {formatYen(totalFees)} · 純利益 {formatYen(netProfit)} · ROI {formatRoi(roi)}</p>
             <p className="muted small">
               販売 {formatYen(product.fees.referral)} ／ 配送 {formatYen(product.fees.fulfillment)} ／ 保管 {formatYen(product.fees.storage)}
             </p>
@@ -94,14 +105,18 @@ function LookupResult({ lookup, props }: { lookup: ProductLookupResponse; props:
         </div>
       </section>
       <div className="panel">
-        <div className="field-row">
-          <button type="button" className="button secondary" onClick={() => {
-            props.selectProduct(product);
-            props.navigateToModule('mini-keepa');
-          }}>ミニKeepaで確認</button>
+        <div className="badge-row lookup-actions">
+          <WatchlistRegistration product={product} cost={cost} upsert={props.upsertWatchlist}
+            label="ミニKeepaへ監視登録" onOpen={(registered) => {
+              props.selectProduct(registered);
+              props.navigateToModule('mini-keepa');
+            }} />
+          <a href={keepaProductUrl(product.asin)} target="_blank" rel="noreferrer">
+            Keepa無料版で過去価格を見る ↗
+          </a>
         </div>
         <AiEvaluationAction key={`${props.aiProvider}:${cost}`} product={product} cost={cost}
-          evaluate={props.evaluateAi} navigate={props.navigateToModule} />
+          evaluate={props.evaluateAi} navigate={props.navigateToModule} label="アプリ内で1クリックAI判定" />
       </div>
     </>
   );

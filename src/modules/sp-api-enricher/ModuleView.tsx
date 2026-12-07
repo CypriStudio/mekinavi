@@ -1,60 +1,123 @@
-/** サンプル商品の出品規制と利益を一覧で比較する。 */
-import { Sparkles } from 'lucide-react';
-import { useState } from 'react';
-import { calculateProfitSummary, evaluateRuleBasedScreening } from '../../core/demo-data';
+/** Keepa CSV の取込・補完ワークスペース。 */
+import { FileUp, FlaskConical, RefreshCw } from 'lucide-react';
+import { useRef, useState } from 'react';
+import type { DragEvent } from 'react';
+import type { CsvEnrichmentResponse } from '../../core/api-types';
 import type { AppModuleComponentProps } from '../../core/module-types';
-import { formatRoi, formatYen, GatingBadge, ScreeningBadge } from '../../core/ui/ProductDetails';
+import { CsvResults } from './CsvResults';
+import { decodeCsvFile, sampleKeepaCsv } from './csv-workspace';
 
-export function ModuleView({ products, selectProduct, navigateToModule }: AppModuleComponentProps) {
-  const [hideRestricted, setHideRestricted] = useState(false);
-  const [hideLowProfit, setHideLowProfit] = useState(false);
-  const rows = products.map((product) => ({
-    product, profit: calculateProfitSummary(product), screening: evaluateRuleBasedScreening(product),
-  })).filter(({ product, profit }) =>
-    (!hideRestricted || product.gating !== 'restricted')
-    && (!hideLowProfit || (profit.netProfit >= 500 && profit.roi !== null && profit.roi >= 15)));
+interface CsvSource { name: string; text: string }
+
+export function ModuleView(props: AppModuleComponentProps) {
+  const [source, setSource] = useState<CsvSource>();
+  const [ratioText, setRatioText] = useState('50');
+  const [result, setResult] = useState<CsvEnrichmentResponse>();
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState('');
+  const [dragOver, setDragOver] = useState(false);
+  const dragDepth = useRef(0);
+  const ratio = Number(ratioText);
+  const validRatio = ratioText !== '' && Number.isFinite(ratio) && ratio >= 0 && ratio <= 100;
+
+  async function importCsv(loadSource: () => CsvSource | Promise<CsvSource>) {
+    if (pending) return;
+    setError('');
+    if (!validRatio) {
+      setError('仕入れ額の割合は 0〜100% の範囲で入力してください。');
+      return;
+    }
+    setPending(true);
+    setResult(undefined);
+    try {
+      const csv = await loadSource();
+      setSource(csv);
+      setResult(await props.enrichKeepaCsv(csv.text, ratio / 100));
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'CSV を補完できませんでした。');
+    } finally {
+      setPending(false);
+    }
+  }
+
+  function readFile(file: File) {
+    void importCsv(async () => {
+      if (!/\.csv$/i.test(file.name) && file.type !== 'text/csv') throw new Error('CSV ファイルを選んでください。');
+      let bytes: ArrayBuffer;
+      try {
+        bytes = await file.arrayBuffer();
+      } catch {
+        throw new Error('ファイルを開けませんでした。CSV を選び直してください。');
+      }
+      return { name: file.name, text: decodeCsvFile(bytes) };
+    });
+  }
+
+  function drop(event: DragEvent<HTMLDivElement>) {
+    event.preventDefault();
+    dragDepth.current = 0;
+    setDragOver(false);
+    if (pending) return;
+    const files = event.dataTransfer.files;
+    if (files.length === 1) readFile(files[0]);
+    else if (files.length > 1) setError('CSV ファイルは1つずつ取り込んでください。');
+  }
 
   return (
     <div className="page-stack">
       <div className="page-heading">
         <h1>SP-API補完</h1>
-        <p>出品規制と手数料を並べて、仕入れ候補を絞り込みます。</p>
+        <p>Keepa CSV に出品規制、手数料、仕入れ利益を加えて比較します。</p>
       </div>
       <section className="panel">
-        <div className="row-between"><h2>商品比較</h2><span className="badge" data-tone="accent">サンプル商品</span></div>
-        <p className="muted">Keepaデータの取り込みとSP-APIによる照合は Phase 3 で対応予定です。</p>
-        <div className="filter-row">
-          <label><input type="checkbox" checked={hideRestricted}
-            onChange={(event) => setHideRestricted(event.target.checked)} /> 出品制限ありを除外</label>
-          <label><input type="checkbox" checked={hideLowProfit}
-            onChange={(event) => setHideLowProfit(event.target.checked)} /> 低利益・低ROIを除外</label>
+        <h2>Keepa CSVを取り込む</h2>
+        <div className="csv-drop-zone" data-drag-over={dragOver} onDrop={drop}
+          onDragEnter={(event) => {
+            event.preventDefault();
+            if (event.dataTransfer.types.includes('Files')) {
+              dragDepth.current++;
+              setDragOver(!pending);
+            }
+          }}
+          onDragLeave={() => {
+            dragDepth.current = Math.max(0, dragDepth.current - 1);
+            if (dragDepth.current === 0) setDragOver(false);
+          }}
+          onDragOver={(event) => {
+            event.preventDefault();
+            event.dataTransfer.dropEffect = pending ? 'none' : 'copy';
+          }}>
+          <FileUp size={27} aria-hidden="true" />
+          <p>ここに CSV ファイルをドロップ</p>
+          <label className="button secondary csv-file-picker">
+            <input type="file" accept=".csv,text/csv" className="sr-only" disabled={pending}
+              onChange={(event) => {
+                const file = event.currentTarget.files?.[0];
+                event.currentTarget.value = '';
+                if (file) readFile(file);
+              }} />
+            CSV ファイルを選ぶ
+          </label>
         </div>
-        <div className="table-scroll" role="region" aria-label="仕入れ候補の商品比較" tabIndex={0}>
-          <table>
-            <thead><tr>{['商品', '出品規制', '30日平均', '仕入れ額', '手数料', '純利益', 'ROI', '一次判定', 'AI参謀']
-              .map((title) => <th scope="col" key={title}>{title}</th>)}</tr></thead>
-            <tbody>
-              {rows.map(({ product, profit, screening }) => (
-                <tr key={product.asin}>
-                  <th scope="row">{product.shortTitle}<span className="small muted code block">{product.asin}</span></th>
-                  <td><GatingBadge gating={product.gating} /></td>
-                  <td>{formatYen(product.averagePrice30d)}</td>
-                  <td>{formatYen(profit.cost)}</td>
-                  <td>{formatYen(profit.totalFees)}</td>
-                  <td>{formatYen(profit.netProfit)}</td>
-                  <td>{formatRoi(profit.roi)}</td>
-                  <td><ScreeningBadge verdict={screening.verdict} /></td>
-                  <td><button type="button" className="button secondary" aria-label={`${product.shortTitle}をAIで判定`}
-                    onClick={() => { selectProduct(product); navigateToModule('ai-advisor'); }}>
-                    <Sparkles size={15} aria-hidden="true" /> 判定へ
-                  </button></td>
-                </tr>
-              ))}
-              {rows.length === 0 && <tr><td colSpan={9}>条件に一致する商品がありません。</td></tr>}
-            </tbody>
-          </table>
+        <div className="field-row">
+          <label className="field">仕入れ額の割合（販売価格の%）
+            <input type="number" min={0} max={100} step="any" value={ratioText} disabled={pending}
+              aria-invalid={!validRatio} onChange={(event) => setRatioText(event.target.value)} />
+          </label>
+          {source && <button type="button" className="button secondary" disabled={pending || !validRatio}
+            onClick={() => importCsv(() => source)}><RefreshCw size={16} aria-hidden="true" />再補完</button>}
+          <button type="button" className="button secondary" disabled={pending || !validRatio}
+            onClick={() => importCsv(() => ({ name: 'サンプルKeepa CSV', text: sampleKeepaCsv }))}>
+            <FlaskConical size={16} aria-hidden="true" />サンプルKeepa CSVで試す
+          </button>
         </div>
+        {source && <p className="small muted csv-source">取込元　{source.name}</p>}
+        {!validRatio && <p className="small danger">仕入れ額の割合は 0〜100% の範囲で入力してください。</p>}
+        {pending && <p className="notice" role="status">CSV を読み込み、商品情報を補完しています…</p>}
+        {error && <p className="notice" role="alert">{error}</p>}
       </section>
+      {result && <CsvResults result={result} upsertWatchlist={props.upsertWatchlist}
+        evaluateAi={props.evaluateAi} navigateToModule={props.navigateToModule} />}
     </div>
   );
 }

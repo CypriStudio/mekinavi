@@ -2,7 +2,7 @@
   "id": "sp-api-enricher",
   "name": "SP-API補完",
   "version": "0.1.0",
-  "description": "出品規制、手数料、利益率を比較して仕入れ候補を絞り込みます。",
+  "description": "Keepa CSVに出品規制・手数料・利益率を加え、候補を絞り込んで出力できます。",
   "category": "core",
   "defaultEnabled": true,
   "supportsDemoMode": true,

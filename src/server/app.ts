@@ -118,8 +118,11 @@ export function createApp(options: AppOptions = {}) {
     }
 
     const newAlerts = await store.recordSnapshotAndAlerts(snapshots, updatedAt);
+    const data = await store.load();
+    const requestedAsins = new Set(snapshots.map(({ asin }) => asin));
+    const updatedCount = data.watchlist.filter((item) => item.updatedAt === updatedAt && requestedAsins.has(item.asin)).length;
     if (notifier) await Promise.allSettled(newAlerts.map(async (alert) => notifier(alert)));
-    return { ...watchlistResponse(await store.load()), newAlerts, skippedAsins };
+    return { ...watchlistResponse(data), updatedCount, newAlerts, skippedAsins };
   }
 
   app.post('/api/watchlist/refresh', async (c) => {

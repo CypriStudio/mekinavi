@@ -1,13 +1,14 @@
 /** 画面切替、モジュール設定、商品データをまとめる。 */
 import { isValidElement, useEffect, useMemo, useRef, useState } from 'react';
-import { evaluateAi, getHealth, getProducts, lookupProduct } from './core/api-client';
+import { enrichCsv, getHealth, lookupProduct } from './core/api-client';
 import type { HealthResponse, ProductLookupResponse } from './core/api-types';
-import { DEMO_PRODUCTS, normalizeProductCode } from './core/demo-data';
-import type { Product } from './core/demo-data';
+import { normalizeProductCode } from './core/demo-data';
 import { loadEnabledMap, modules, saveEnabledMap } from './core/module-registry';
 import type { AppModuleComponentProps } from './core/module-types';
 import { loadSettings, saveSettings } from './core/settings';
 import { useTheme } from './core/theme';
+import { useLocalData } from './core/use-local-data';
+import { toProduct } from './core/watchlist-state';
 import { AppShell, MODULES_PAGE, SETTINGS_PAGE } from './core/ui/AppShell';
 import { ModuleLifecycle } from './core/ui/ModuleLifecycle';
 import { PluginManagerView } from './core/ui/PluginManagerView';
@@ -20,15 +21,17 @@ export default function App() {
   const [page, setPage] = useState(() => modules.find(({ manifest }) => enabled[manifest.id])?.manifest.id ?? MODULES_PAGE);
   const [aiProvider, setAiProvider] = useState(() => loadSettings().aiProvider);
   const [health, setHealth] = useState<HealthResponse | null>(null);
-  const [products, setProducts] = useState<readonly Product[]>(DEMO_PRODUCTS);
   const [selectedAsin, setSelectedAsin] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const [lookupResult, setLookupResult] = useState<ProductLookupResponse | null>(null);
   const [lookupPending, setLookupPending] = useState(false);
   const [lookupError, setLookupError] = useState<string | null>(null);
+  const [lookupCameraOpen, setLookupCameraOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const latestLookup = useRef<AbortController | null>(null);
   const { theme, toggleTheme } = useTheme();
+  const { dataNotice, ...localData } = useLocalData(aiProvider);
+  const products = useMemo(() => localData.watchlist.map(toProduct), [localData.watchlist]);
 
   const runtimeMode = health?.mode ?? 'demo';
   const activeModules = modules.filter(({ manifest }) => enabled[manifest.id]);
@@ -42,9 +45,6 @@ export default function App() {
     void getHealth().then((response) => {
       if (active) setHealth(response);
     });
-    void getProducts().then((response) => {
-      if (active) setProducts(response.products);
-    });
     return () => {
       active = false;
       latestLookup.current?.abort();
@@ -56,6 +56,7 @@ export default function App() {
 
   function navigateToModule(id: string): boolean {
     setNotice(null);
+    if (id !== BARCODE_MODULE) setLookupCameraOpen(false);
     if (id === MODULES_PAGE || id === SETTINGS_PAGE || activeModules.some(({ manifest }) => manifest.id === id)) {
       setPage(id);
       return true;
@@ -70,6 +71,7 @@ export default function App() {
     const normalized = normalizeProductCode(code);
     if (!normalized || !navigateToModule(BARCODE_MODULE)) return;
 
+    setLookupCameraOpen(false);
     latestLookup.current?.abort();
     const controller = new AbortController();
     latestLookup.current = controller;
@@ -90,12 +92,14 @@ export default function App() {
   }
 
   const props: AppModuleComponentProps = {
+    ...localData,
     context, products, selectedProduct, query, lookupResult, lookupPending, lookupError,
     selectProduct: (product) => setSelectedAsin(product.asin),
     lookupProduct: search,
+    lookupCameraOpen, setLookupCameraOpen,
     navigateToModule,
     aiProvider, setAiProvider,
-    evaluateAi: (product, cost) => evaluateAi({ asin: product.asin, provider: aiProvider, cost, product }),
+    enrichKeepaCsv: (csvText, defaultCostRatio) => enrichCsv({ csvText, defaultCostRatio }),
   };
 
   function renderPage() {
@@ -123,13 +127,15 @@ export default function App() {
     );
   }
 
-  const dataNotice = health?.mode === 'live' && health.dataSource === 'demo'
+  const modeNotice = health?.mode === 'live' && health.dataSource === 'demo'
     ? 'Amazon SP-API の認証情報が未設定のため、デモデータを表示しています。'
     : null;
 
   return (
     <AppShell modules={activeModules} page={page} mode={runtimeMode} theme={theme}
-      notice={notice ?? dataNotice} onNavigate={navigateToModule} onLookup={search} onToggleTheme={toggleTheme}>
+      unreadAlertCount={localData.unreadAlertCount} notice={notice ?? (dataNotice || modeNotice)}
+      onNavigate={navigateToModule} onLookup={search} onToggleTheme={toggleTheme}
+      onOpenCamera={() => { if (navigateToModule(BARCODE_MODULE)) setLookupCameraOpen(true); }}>
       {modules.map((module) => (
         <ModuleLifecycle key={module.manifest.id} module={module} context={context}
           enabled={enabled[module.manifest.id] && (runtimeMode !== 'demo' || module.manifest.supportsDemoMode)} />
