@@ -1,0 +1,12 @@
+{
+  "id": "mini-keepa",
+  "name": "ミニKeepa",
+  "version": "0.1.0",
+  "description": "サンプル商品の価格・順位を確認し、仕入れ額と利益を試算します。",
+  "category": "core",
+  "defaultEnabled": true,
+  "supportsDemoMode": true,
+  "requiresSpApi": true,
+  "navOrder": 10,
+  "icon": "chart-line"
+}

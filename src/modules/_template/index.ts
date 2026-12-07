@@ -6,7 +6,8 @@ const templateOption: AppModuleDefinition = {
   // module.json の値と型は npm run harness:check で確認できます。
   manifest: manifest as ModuleManifest,
 
-  // 必要になったら、この定義に activate、deactivate、render を追加できます。
+  // 画面は .tsx ファイルで作り、この定義の Component に指定します。
+  // 必要に応じて activate と deactivate も追加できます。
   // 各フックでは context.mode でデモと実データを切り替えられます。
 };
 

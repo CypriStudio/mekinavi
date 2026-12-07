@@ -6,10 +6,37 @@
   "engines": {
     "node": ">=20.0.0"
   },
+  "workspaces": ["scripts/compat/fsevents"],
   "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:web": "vite",
+    "dev:api": "tsx watch src/server/index.ts",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
     "map": "node scripts/generate-repo-map.mjs",
     "map:check": "node scripts/generate-repo-map.mjs --check",
     "harness:check": "node scripts/harness-check.mjs",
-    "verify": "node scripts/harness-check.mjs"
+    "verify": "node scripts/verify.mjs"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.0",
+    "hono": "^4.12.0",
+    "lucide-react": "^0.577.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^4.7.0",
+    "autoprefixer": "^10.4.0",
+    "postcss": "^8.5.0",
+    "tailwindcss": "^3.4.0",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.0",
+    "vite": "^6.4.0",
+    "vitest": "^4.1.12"
   }
 }

@@ -1,0 +1,7 @@
+{
+  "name": "fsevents",
+  "version": "2.3.3",
+  "private": true,
+  "type": "module",
+  "exports": "./index.mjs"
+}

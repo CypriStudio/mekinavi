@@ -1,4 +1,9 @@
 /** モジュールの登録・実行に使う共通の型。 */
+import type { ComponentType } from 'react';
+import type { AiEvaluation } from './ai-evaluation';
+import type { ProductLookupResponse } from './api-types';
+import type { Product } from './demo-data';
+import type { AiProvider } from './settings';
 
 /** 標準の柱は core、コミュニティの追加機能は optional。 */
 export type ModuleCategory = 'core' | 'optional';
@@ -28,6 +33,23 @@ export type AppRuntimeMode = 'demo' | 'live';
 /** コアが各モジュールのフックに渡す実行情報。 */
 export interface AppModuleContext {
   readonly mode: AppRuntimeMode;
+  readonly aiProvider?: AiProvider;
+}
+
+export interface AppModuleComponentProps {
+  context: AppModuleContext;
+  products: readonly Product[];
+  selectedProduct: Product | null;
+  selectProduct: (product: Product) => void;
+  query: string;
+  lookupResult: ProductLookupResponse | null;
+  lookupPending: boolean;
+  lookupError: string | null;
+  lookupProduct: (code: string) => void;
+  navigateToModule: (id: string) => void;
+  aiProvider: AiProvider;
+  setAiProvider: (provider: AiProvider) => void;
+  evaluateAi: (product: Product, cost?: number) => Promise<AiEvaluation>;
 }
 
 /** 各モジュールの index.ts から公開する定義。 */
@@ -37,6 +59,8 @@ export interface AppModuleDefinition {
   activate?(context: AppModuleContext): void | Promise<void>;
   /** 機能を無効にするときに後片付けを行う。 */
   deactivate?(context: AppModuleContext): void | Promise<void>;
-  /** Phase 2 で画面をつなぐための差し込み口。 */
+  /** Reactで表示するモジュール画面。 */
+  Component?: ComponentType<AppModuleComponentProps>;
+  /** 既存モジュール用の画面差し込み口。 */
   render?(context: AppModuleContext): unknown;
 }

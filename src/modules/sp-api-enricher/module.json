@@ -1,0 +1,12 @@
+{
+  "id": "sp-api-enricher",
+  "name": "SP-API補完",
+  "version": "0.1.0",
+  "description": "出品規制、手数料、利益率を比較して仕入れ候補を絞り込みます。",
+  "category": "core",
+  "defaultEnabled": true,
+  "supportsDemoMode": true,
+  "requiresSpApi": true,
+  "navOrder": 30,
+  "icon": "shield-check"
+}

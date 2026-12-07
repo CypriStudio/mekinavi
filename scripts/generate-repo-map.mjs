@@ -125,7 +125,9 @@ export function buildRepoMap(rootDir) {
   const zones = [
     ['ルート設定（Root config）', (path) => !path.includes('/')],
     ['docs/', (path) => path.startsWith('docs/')],
+    ['src/（アプリ入口）', (path) => /^src\/[^/]+$/.test(path)],
     ['src/core/', (path) => path.startsWith('src/core/')],
+    ['src/server/', (path) => path.startsWith('src/server/')],
     ['src/modules/', (path) => path.startsWith('src/modules/')],
     ['scripts/', (path) => path.startsWith('scripts/')],
     ['scratch/', (path) => path.startsWith('scratch/')],
