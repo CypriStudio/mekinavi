@@ -206,10 +206,6 @@ code, .code { font-family: ui-monospace, monospace; overflow-wrap: anywhere; }
 .chart-legend i { width: 0.9rem; border-top-width: 2px; }
 .chart-canvas { display: block; width: 100%; height: 10rem; }
 
-.scan-panel { display: grid; grid-template-columns: minmax(7rem, 11rem) minmax(0, 1fr); gap: 1rem; }
-.scan-preview { min-height: 9rem; display: grid; place-items: center; border: 1px dashed var(--border); border-radius: 0.65rem; color: var(--accent); background: var(--surface-muted); }
-.scan-controls { display: grid; align-content: start; gap: 0.5rem; }
-.scan-controls .field { max-width: 26rem; }
 .filter-row { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; margin: 0.9rem 0; }
 .filter-row label { display: flex; align-items: center; gap: 0.35rem; }
 .table-scroll { max-width: 100%; overflow-x: auto; }
@@ -273,6 +269,4 @@ td .button { font-size: 0.77rem; min-height: 1.9rem; }
   .quick-search input { font-size: 0.85rem; }
   .utility-inner .badge { padding-inline: 0.4rem; }
   .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .scan-panel { grid-template-columns: minmax(0, 1fr); }
-  .scan-preview { min-height: 5rem; }
 }

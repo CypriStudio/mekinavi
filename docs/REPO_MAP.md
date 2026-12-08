@@ -40,6 +40,8 @@
 |-- index.html
 |-- package-lock.json
 |-- package.json
+|-- public/
+|   \-- favicon.svg
 |-- scratch/
 |   \-- README.md
 |-- scripts/
@@ -181,7 +183,7 @@
 | `AGENTS.md` | 70 | AGENTS.md — プロジェクト共通ルール（ハーネス憲法） |
 | `LICENSE` | 21 | — |
 | `README.md` | 81 | メキナビ（Mekinavi） |
-| `index.html` | 12 | — |
+| `index.html` | 13 | — |
 | `package-lock.json` | 3725 | — |
 | `package.json` | 45 | — |
 | `tsconfig.json` | 18 | — |
@@ -209,14 +211,14 @@
 | `docs/04_guides/CUSTOMIZE_PLUGIN_GUIDE.md` | 59 | オプション機能追加 ＆ 勉強用カスタマイズガイド |
 | `docs/04_guides/SETUP_WIN_MAC.md` | 81 | 初回起動ガイド（Windows / macOS 対応） |
 | `docs/REPO_MAP.md` | - (auto) | 自動生成されるリポジトリ地図 |
-| `docs/STATUS.md` | 49 | プロジェクト進捗・ステータス（STATUS.md） |
+| `docs/STATUS.md` | 57 | プロジェクト進捗・ステータス（STATUS.md） |
 
 ### src/（アプリ入口）
 
 | パス | 行数 | 概要 |
 | --- | ---: | --- |
 | `src/App.tsx` | 195 | 画面切替、モジュール設定、商品データをまとめる。 |
-| `src/index.css` | 278 | メキナビ（Mekinavi）の配色・レイアウト・共通コントロール。 |
+| `src/index.css` | 272 | メキナビ（Mekinavi）の配色・レイアウト・共通コントロール。 |
 | `src/main.tsx` | 10 | ブラウザーでReactアプリを起動する。 |
 
 ### src/core/
@@ -258,16 +260,16 @@
 | パス | 行数 | 概要 |
 | --- | ---: | --- |
 | `src/server/__tests__/ai-provider.test.ts` | 96 | — |
-| `src/server/__tests__/app.test.ts` | 224 | HonoルートをHTTPサーバーなしで確認する。 |
+| `src/server/__tests__/app.test.ts` | 249 | HonoルートをHTTPサーバーなしで確認する。 |
 | `src/server/__tests__/notifier.test.ts` | 23 | — |
 | `src/server/__tests__/sp-api-client.test.ts` | 124 | — |
 | `src/server/__tests__/storage.test.ts` | 108 | — |
 | `src/server/ai-provider.ts` | 104 | AI 接続先ごとの判定アダプター。 |
 | `src/server/ai-verdict.ts` | 47 | Gemini とローカル CLI の共通判定フォーマット。 |
-| `src/server/app.ts` | 194 | Node.js に依存しない Hono API のルート。 |
+| `src/server/app.ts` | 198 | Node.js に依存しない Hono API のルート。 |
 | `src/server/cli-ai-runner.ts` | 119 | インストール済みの AI CLI を使ったローカル仕入れ判定。 |
 | `src/server/cli-process.ts` | 104 | 許可したローカル CLI の実行ファイル解決とプロセス管理。 |
-| `src/server/index.ts` | 45 | .env を読み込み、PC 内で Hono API を起動する。 |
+| `src/server/index.ts` | 47 | .env を読み込み、PC 内で Hono API を起動する。 |
 | `src/server/json-file-store.ts` | 39 | ローカル Node.js 用の JSON ファイル保存アダプター。 |
 | `src/server/notifier.ts` | 27 | Discord に目標価格到達を通知する。失敗は呼び出し元から切り離す。 |
 | `src/server/product-lookup.ts` | 28 | 商品の検索順とフォールバックを API 間で共有する。 |
@@ -303,7 +305,7 @@
 | `src/modules/ai-advisor/index.ts` | 9 | AI仕入れ参謀をアプリに登録する。 |
 | `src/modules/ai-advisor/module.json` | 12 | 仕入れランク・上限額・注意点をAIで判定し、結果を履歴で見直せます。 |
 | `src/modules/barcode-research/CameraScanner.tsx` | 123 | カメラ映像と読み取り処理の寿命をこの画面に限定する。 |
-| `src/modules/barcode-research/ModuleView.tsx` | 123 | ASIN/JAN検索と出品可否・利益の一次判定。 |
+| `src/modules/barcode-research/ModuleView.tsx` | 124 | ASIN/JAN検索と出品可否・利益の一次判定。 |
 | `src/modules/barcode-research/README.md` | 7 | バーコード検索 |
 | `src/modules/barcode-research/__tests__/barcode.test.ts` | 28 | — |
 | `src/modules/barcode-research/__tests__/retail-reader.test.ts` | 29 | — |
@@ -349,8 +351,9 @@
 
 | パス | 行数 | 概要 |
 | --- | ---: | --- |
+| `public/favicon.svg` | 5 | — |
 | `src/styles/cloud-auth.css` | 14 | — |
-| `src/styles/module-workflows.css` | 102 | 標準モジュールの操作・状態表示。 |
+| `src/styles/module-workflows.css` | 121 | 標準モジュールの操作・状態表示。 |
 
 ## 登録モジュール
 

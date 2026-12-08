@@ -130,7 +130,7 @@ export function AppShell({
                 autoComplete="off" autoCapitalize="characters" spellCheck={false} />
               <button className="search-submit" type="submit" aria-label="クイック検索を実行">Enter</button>
             </form>
-            <button type="button" className="icon-button" title="バーコード読取" aria-label="バーコード読取"
+            <button type="button" className="icon-button" title="カメラでバーコード読取（スマホ店舗向け）" aria-label="バーコード読取"
               onClick={() => { setDrawerOpen(false); onOpenCamera(); }}><Camera size={19} /></button>
             <div className="utility-spacer" />
             <span className="badge" data-tone={mode === 'demo' ? 'accent' : 'success'}>

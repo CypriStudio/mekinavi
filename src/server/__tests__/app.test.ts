@@ -221,4 +221,29 @@ describe('Phase 3A API', () => {
     });
     expect(response.status).toBe(403);
   });
+
+  describe('ローカル開発時のオリジン検証', () => {
+    const apiOrigin = 'http://127.0.0.1:8787';
+    const allowedOrigins = ['http://127.0.0.1:5173', 'http://localhost:5173'];
+
+    it.each([
+      ...allowedOrigins.map((origin) => ({ origin, status: 200 })),
+      { origin: apiOrigin, status: 200 },
+      { origin: 'https://example.test', status: 403 },
+      { origin: 'http://localhost:5174', status: 403 },
+    ])('$origin からの POST と DELETE に $status を返す', async ({ origin, status }) => {
+      const target = createApp({ allowedOrigins });
+      const response = await target.request(`${apiOrigin}/api/watchlist`, {
+        method: 'POST',
+        headers: { Origin: origin, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ asin: product.asin }),
+      });
+      expect(response.status).toBe(status);
+
+      const deletion = await target.request(`${apiOrigin}/api/watchlist/${product.asin}`, {
+        method: 'DELETE', headers: { Origin: origin },
+      });
+      expect(deletion.status).toBe(status);
+    });
+  });
 });

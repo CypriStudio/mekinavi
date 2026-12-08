@@ -49,6 +49,25 @@
 .chart-crosshair-track { position: absolute; pointer-events: none; }
 .chart-crosshair { position: absolute; inset-block: 0; border-left: 1px dashed var(--text); }
 
+.scan-panel { display: grid; gap: 0.65rem; }
+.scan-panel > .field-row { margin-top: 0; }
+.scan-panel .field { max-width: min(26rem, 100%); }
+.scan-camera-mobile { display: none; }
+
+@media (max-width: 720px) {
+  .scan-camera-desktop { display: none; }
+  .scan-camera-mobile { display: block; }
+  .scan-camera-button.button.secondary {
+    justify-content: center;
+    width: 100%;
+    min-height: 2.75rem;
+    background: var(--accent-strong);
+    color: var(--on-accent);
+    border-color: var(--accent-strong);
+  }
+  .scan-camera-button svg { flex-shrink: 0; }
+}
+
 .camera-scanner { display: grid; gap: 0.75rem; scroll-margin-top: 5.5rem; }
 .camera-video {
   width: min(100%, 42rem);

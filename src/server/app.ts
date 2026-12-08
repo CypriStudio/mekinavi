@@ -31,6 +31,7 @@ export interface AppOptions extends AiProviderOptions {
   aiProviders?: AiProviders;
   notifier?: AlertNotifier;
   authMiddleware?: MiddlewareHandler<AppEnv>;
+  allowedOrigins?: readonly string[];
 }
 
 export function createApp(options: AppOptions = {}) {
@@ -43,7 +44,10 @@ export function createApp(options: AppOptions = {}) {
   app.onError((_, c) => c.json({ error: 'APIで処理を完了できませんでした。保存先や接続状態を確認してください。' }, 500));
   app.use('/api/*', async (c, next) => {
     const origin = c.req.header('Origin');
-    if ((c.req.method === 'POST' || c.req.method === 'DELETE') && origin && origin !== new URL(c.req.url).origin) {
+    if ((c.req.method === 'POST' || c.req.method === 'DELETE')
+      && origin !== undefined
+      && origin !== new URL(c.req.url).origin
+      && !options.allowedOrigins?.includes(origin)) {
       return c.json({ error: 'アプリと同じオリジンから操作してください。' }, 403);
     }
     await next();

@@ -1,5 +1,5 @@
 /** ASIN/JAN検索と出品可否・利益の一次判定。 */
-import { Camera, ScanLine, Search } from 'lucide-react';
+import { Camera, Search } from 'lucide-react';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { calculateProfitSummary, evaluateRuleBasedScreening } from '../../core/demo-data';
@@ -13,26 +13,27 @@ import { CameraScanner, DemoBarcodeButtons } from './CameraScanner';
 
 export function ModuleView(props: AppModuleComponentProps) {
   const { query, lookupResult, lookupProduct, lookupPending, lookupError, lookupCameraOpen, setLookupCameraOpen } = props;
+  const cameraButton = (
+    <button type="button" className="button secondary scan-camera-button" onClick={() => setLookupCameraOpen(true)}>
+      <Camera size={17} aria-hidden="true" /> カメラで読み取る（スマホ店舗向け）
+    </button>
+  );
 
   return (
     <div className="page-stack">
       <div className="page-heading">
         <h1>バーコード検索</h1>
-        <p>ASIN または JAN から、出品可否と仕入れの目安を確認できます。</p>
+        <p>ASIN・JANの入力やバーコードリーダーで商品を検索し、出品可否と利益を確認できます。</p>
       </div>
       <section className="panel scan-panel">
-        <div className="scan-preview"><ScanLine size={44} strokeWidth={1.4} aria-hidden="true" /></div>
-        <div className="scan-controls">
-          <h2>商品を検索</h2>
-          <LookupForm key={query} query={query} lookupProduct={lookupProduct} />
-          <p className="small muted">バーコードリーダーを使う場合は、入力欄にカーソルを合わせてから読み取ります。</p>
-          {!lookupCameraOpen && <>
-            <button type="button" className="button secondary" onClick={() => setLookupCameraOpen(true)}>
-              <Camera size={17} aria-hidden="true" /> カメラで読み取る
-            </button>
-            <DemoBarcodeButtons onSelect={lookupProduct} />
-          </>}
-        </div>
+        <h2>商品を検索</h2>
+        {!lookupCameraOpen && <div className="scan-camera-mobile">{cameraButton}</div>}
+        <LookupForm key={query} query={query} lookupProduct={lookupProduct} />
+        <p className="small muted">PCでは手入力やUSB・Bluetoothリーダーが便利です。店舗でのカメラ読取は、無料クラウド版をスマホで開いて使えます。</p>
+        {!lookupCameraOpen && <>
+          <div className="scan-camera-desktop">{cameraButton}</div>
+          <DemoBarcodeButtons onSelect={lookupProduct} />
+        </>}
       </section>
       {lookupCameraOpen && <CameraScanner onScan={lookupProduct} onClose={() => setLookupCameraOpen(false)} />}
 

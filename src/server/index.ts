@@ -14,6 +14,7 @@ if (existsSync('.env')) {
 }
 
 const port = Number(process.env.API_PORT || 8787);
+const appPort = Number(process.env.APP_PORT || 5173);
 const hostname = '127.0.0.1';
 const config = {
   clientId: process.env.SP_API_CLIENT_ID,
@@ -24,6 +25,7 @@ const config = {
 };
 const webhookUrl = process.env.NOTIFY_DISCORD_WEBHOOK_URL?.trim();
 const app = createApp({
+  allowedOrigins: [`http://${hostname}:${appPort}`, `http://localhost:${appPort}`],
   runtimeMode: process.env.APP_MODE === 'live' ? 'live' : 'demo',
   store: new JsonFileStore(),
   spApiClient: isSpApiConfigured(config) ? new SpApiClient(config) : undefined,
