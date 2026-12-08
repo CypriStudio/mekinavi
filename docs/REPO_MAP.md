@@ -182,7 +182,7 @@
 | `.gitignore` | 35 | Dependencies |
 | `AGENTS.md` | 70 | AGENTS.md — プロジェクト共通ルール（ハーネス憲法） |
 | `LICENSE` | 21 | — |
-| `README.md` | 81 | メキナビ（Mekinavi） |
+| `README.md` | 109 | メキナビ（Mekinavi） |
 | `index.html` | 13 | — |
 | `package-lock.json` | 3725 | — |
 | `package.json` | 45 | — |
@@ -211,7 +211,7 @@
 | `docs/04_guides/CUSTOMIZE_PLUGIN_GUIDE.md` | 59 | オプション機能追加 ＆ 勉強用カスタマイズガイド |
 | `docs/04_guides/SETUP_WIN_MAC.md` | 81 | 初回起動ガイド（Windows / macOS 対応） |
 | `docs/REPO_MAP.md` | - (auto) | 自動生成されるリポジトリ地図 |
-| `docs/STATUS.md` | 57 | プロジェクト進捗・ステータス（STATUS.md） |
+| `docs/STATUS.md` | 59 | プロジェクト進捗・ステータス（STATUS.md） |
 
 ### src/（アプリ入口）
 
